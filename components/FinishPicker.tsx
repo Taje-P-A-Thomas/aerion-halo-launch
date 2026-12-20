@@ -1,0 +1,44 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { finishes, setFinish, store, subscribe, type FinishId } from "@/lib/store";
+
+export function useFinish(): FinishId {
+  return useSyncExternalStore(subscribe, () => store.finish, () => "graphite");
+}
+
+export default function FinishPicker({ compact = false }: { compact?: boolean }) {
+  const current = useFinish();
+  const active = finishes.find((f) => f.id === current)!;
+  return (
+    <div>
+      <div role="radiogroup" aria-label="Finish" className="flex flex-wrap gap-3">
+        {finishes.map((f) => (
+          <button
+            key={f.id}
+            role="radio"
+            aria-checked={current === f.id}
+            onClick={() => setFinish(f.id)}
+            className={`group flex items-center gap-3 rounded-full border px-3 py-2 text-sm transition-all ${
+              current === f.id ? "border-white/60 bg-white/10" : "border-white/10 hover:border-white/30"
+            }`}
+          >
+            <span
+              className="h-7 w-7 rounded-full shadow-inner ring-2 ring-offset-2 ring-offset-transparent transition-transform group-hover:scale-110"
+              style={{ background: `radial-gradient(circle at 35% 30%, ${f.fabric}, ${f.fabric} 55%, #000 140%)`, boxShadow: `0 0 0 2px ${f.accent}` }}
+            />
+            {!compact && <span>{f.name}</span>}
+          </button>
+        ))}
+      </div>
+      {!compact && (
+        <p className="mt-5 text-haze" aria-live="polite">
+          <span className="font-display text-2xl font-semibold text-white">{active.name}</span>
+          <span className="mx-2">·</span>${active.price}
+          <span className="mx-2">·</span>
+          <span style={{ color: active.accent }}>halo tint</span>
+        </p>
+      )}
+    </div>
+  );
+}
