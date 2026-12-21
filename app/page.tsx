@@ -31,6 +31,7 @@ const faqs = [
   { q: "Is Aerion a real company?", a: "No. Aerion and the Halo are fictional. This is a concept launch page built by Taje Thomas to show scroll-driven 3D and motion design in Next.js." },
   { q: "Does reserving charge me?", a: "No. The reservation flow is a working demo that saves a code on your own device. There is no payment and no server." },
   { q: "How was the 3D speaker made?", a: "Entirely in code with Three.js and React Three Fiber: the shell, fabric weave, light ring and internals are generated at runtime, with no downloaded 3D model." },
+  { q: "Is the sound real?", a: "Yes. The demo beat is synthesised live in your browser with the Web Audio API, and the light ring and the bars follow its actual loudness and spectrum." },
   { q: "Will it work on my phone?", a: "Yes. The scene re-frames itself for small screens, caps pixel density for battery life and respects your reduced-motion setting." },
 ];
 
@@ -45,6 +46,7 @@ export default function Home() {
       <main id="top" className="relative z-10">
         {/* Hero */}
         <section
+          data-drag-spin
           className="relative flex min-h-[100svh] items-end px-5 pb-16 pt-28 md:items-center md:px-10 md:pb-0"
           {...scene({ x: 1.45, y: -0.05, scale: 0.88 }, { x: 0, y: 0.85, scale: 0.5 })}
         >
@@ -71,7 +73,7 @@ export default function Home() {
             </div>
           </div>
           <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-haze md:flex">
-            Scroll
+            Drag to spin · scroll to explore
             <span className="h-10 w-px animate-pulse bg-gradient-to-b from-white/60 to-transparent" />
           </div>
         </section>

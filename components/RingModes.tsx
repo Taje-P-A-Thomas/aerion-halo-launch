@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getFinish, setRingMode, store, subscribe, type RingMode } from "@/lib/store";
+import { getAnalyser, onAudioChange, startBeat, stopBeat } from "@/lib/audio";
 
 const modes: { id: RingMode; name: string; text: string }[] = [
   { id: "pulse", name: "Pulse", text: "Beats light the ring in time with the kick drum." },
@@ -12,6 +13,8 @@ const modes: { id: RingMode; name: string; text: string }[] = [
 export default function RingModes() {
   const mode = useSyncExternalStore(subscribe, () => store.ringMode, () => "pulse" as RingMode);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const playing = useSyncExternalStore(onAudioChange, () => store.audioOn, () => false);
+  useEffect(() => () => stopBeat(), []);
 
   // A small audio-visualiser drawn on a 2D canvas. Bars react to the pointer
   // and to the chosen mode.
@@ -27,6 +30,7 @@ export default function RingModes() {
     c.addEventListener("pointermove", onMove);
     const bars = 48;
     const heights = new Array(bars).fill(0);
+    const freq = new Uint8Array(128);
     const draw = (t: number) => {
       const dpr = Math.min(window.devicePixelRatio, 2);
       const w = c.clientWidth;
@@ -44,7 +48,13 @@ export default function RingModes() {
         const x = i / bars;
         const near = Math.exp(-Math.pow((x - px) * 6, 2));
         let target: number;
-        if (store.ringMode === "pulse") {
+        const an = getAnalyser();
+        if (an) {
+          // Real spectrum from the demo beat.
+          an.getByteFrequencyData(freq);
+          const bin = Math.floor(Math.pow(x, 1.6) * 90) + 1;
+          target = freq[bin] / 255;
+        } else if (store.ringMode === "pulse") {
           const kick = Math.pow(Math.max(0, Math.sin(time * 4.2)), 6);
           target = 0.15 + kick * (0.6 - Math.abs(x - 0.5)) + Math.abs(Math.sin(i * 1.7 + time * 6)) * 0.2;
         } else if (store.ringMode === "aurora") {
@@ -93,6 +103,16 @@ export default function RingModes() {
       <p className="mt-4 min-h-12 text-haze" aria-live="polite">
         {modes.find((m) => m.id === mode)!.text}
       </p>
+      <button
+        onClick={() => (playing ? stopBeat() : startBeat())}
+        aria-pressed={playing}
+        className={`mt-1 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
+          playing ? "border-cyan/60 bg-cyan/10 text-white" : "border-white/15 text-haze hover:text-white"
+        }`}
+      >
+        <span className={`h-2 w-2 rounded-full ${playing ? "animate-pulse bg-cyan" : "bg-white/40"}`} />
+        {playing ? "Stop the demo beat" : "Play a demo beat (sound on)"}
+      </button>
       <canvas ref={canvas} className="mt-3 h-36 w-full cursor-crosshair" aria-label="Animated sound bars; move your pointer across them" />
     </div>
   );

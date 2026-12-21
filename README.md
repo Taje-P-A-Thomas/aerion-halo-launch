@@ -8,12 +8,14 @@ A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker
 - **Scroll choreography.** Each section tells the scene where the speaker should be; GSAP ScrollTrigger and Lenis smooth scrolling ease it between states.
 - **Exploded view scrubbed by scroll.** The sphere opens into six layers while the matching parts list lights up.
 - **Live interaction.** Pick a finish and the speaker re-dyes; pick a light mode (Pulse, Aurora, Calm) and the ring and a canvas visualiser change.
+- **Real, audio-reactive light.** A demo beat is synthesised live with the Web Audio API; the light ring and the visualiser follow its actual loudness and frequency spectrum.
+- **Drag to spin.** Grab the speaker in the hero and flick it; it keeps a little momentum.
 - **Working reservation flow.** Finish, quantity and stereo-pair pricing, a reservation code and ticket animation. It's a demo: nothing is charged and nothing leaves the browser (saved in localStorage).
 - **Phone-first and accessible.** The 3D scene re-frames for small screens, pixel density is capped, and `prefers-reduced-motion` turns the motion off.
 
 ## Stack
 
-Next.js 16 (App Router, static export-ready) · React 19 · TypeScript · Three.js · React Three Fiber · drei · GSAP (ScrollTrigger, SplitText) · Lenis · Tailwind CSS 4
+Next.js 16 (App Router, static export-ready) · React 19 · TypeScript · Web Audio API · Three.js · React Three Fiber · drei · GSAP (ScrollTrigger, SplitText) · Lenis · Tailwind CSS 4
 
 ## Architecture
 

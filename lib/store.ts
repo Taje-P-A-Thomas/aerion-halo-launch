@@ -27,6 +27,10 @@ export const store = {
   ringMode: "pulse" as RingMode,
   pointer: { x: 0, y: 0 },
   scrollVelocity: 0,
+  drag: 0, // extra turn from dragging the speaker
+  audioLevel: 0, // 0..1 loudness of the demo beat, when it plays
+  audioOn: false,
+  sceneReady: false,
   isMobile: false,
   reducedMotion: false,
 };

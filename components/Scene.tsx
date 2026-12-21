@@ -13,7 +13,48 @@ export default function Scene() {
       store.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+
+    // Drag across the hero to spin the speaker; it keeps a little momentum.
+    let dragging = false;
+    let lastX = 0;
+    let vel = 0;
+    let raf = 0;
+    const down = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-drag-spin]") || (e.target as HTMLElement).closest("a,button")) return;
+      dragging = true;
+      lastX = e.clientX;
+      vel = 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      vel = dx * 0.01;
+      store.drag += vel;
+    };
+    const up = () => {
+      dragging = false;
+    };
+    const coast = () => {
+      if (!dragging && Math.abs(vel) > 0.0005) {
+        vel *= 0.94;
+        store.drag += vel;
+      }
+      raf = requestAnimationFrame(coast);
+    };
+    raf = requestAnimationFrame(coast);
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
@@ -23,6 +64,10 @@ export default function Scene() {
       camera={{ position: [0, 0.3, 5.2], fov: 35 }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
       aria-hidden
+      onCreated={() => {
+        store.sceneReady = true;
+        window.dispatchEvent(new Event("aerion-scene-ready"));
+      }}
     >
       <Suspense fallback={null}>
         <ambientLight intensity={0.25} />

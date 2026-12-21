@@ -98,3 +98,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Keep descenders (g, y, p) visible inside SplitText's line masks. */
+.split-line { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+[data-drag-spin] { cursor: grab; }
+[data-drag-spin]:active { cursor: grabbing; }
+.orb-poster {
+  background: radial-gradient(circle at 35% 30%, #4b4f5c, #2a2c31 45%, #0b0c10 75%);
+  box-shadow: 0 -6px 30px -6px rgba(139, 92, 246, .7) inset, 0 40px 80px -30px rgba(139, 92, 246, .45);
+  animation: orb-breathe 2.4s ease-in-out infinite;
+}
+@keyframes orb-breathe { 50% { transform: scale(1.03); opacity: .85; } }

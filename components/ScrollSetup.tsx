@@ -84,7 +84,7 @@ export default function ScrollSetup() {
 
       // Headline reveals, line by line.
       gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
-        const split = SplitText.create(el, { type: "lines,words", mask: "lines" });
+        const split = SplitText.create(el, { type: "lines,words", mask: "lines", linesClass: "split-line" });
         gsap.from(split.words, {
           yPercent: 110,
           opacity: 0,

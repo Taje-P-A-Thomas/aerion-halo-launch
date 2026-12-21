@@ -117,7 +117,7 @@ export default function Halo() {
     root.current.position.set(s.x, s.y, 0);
     root.current.scale.setScalar(s.scale);
     root.current.rotation.x = s.rotX + store.pointer.y * 0.08;
-    spinner.current.rotation.y = s.idle + s.spin + store.pointer.x * 0.25;
+    spinner.current.rotation.y = s.idle + s.spin + store.drag + store.pointer.x * 0.25;
 
     // Exploded view: the shell halves part and internal parts fan out.
     const e = s.explode;
@@ -141,7 +141,15 @@ export default function Halo() {
     const time = frame.clock.elapsedTime;
     let intensity = 2.2;
     tmpColor2.set(fin.accent);
-    if (store.ringMode === "pulse") {
+    if (store.audioOn) {
+      // Real audio: the ring follows the loudness of the demo beat.
+      intensity = 1 + store.audioLevel * 6
+      if (store.ringMode === "aurora") {
+        const hsl = { h: 0, s: 0, l: 0 };
+        tmpColor2.getHSL(hsl);
+        tmpColor2.setHSL((hsl.h + time * 0.06) % 1, 0.85, 0.6);
+      }
+    } else if (store.ringMode === "pulse") {
       intensity = 1.4 + Math.pow(Math.max(0, Math.sin(time * 4.2)), 6) * 3.5 + Math.sin(time * 1.3) * 0.3;
     } else if (store.ringMode === "aurora") {
       const hsl = { h: 0, s: 0, l: 0 };
