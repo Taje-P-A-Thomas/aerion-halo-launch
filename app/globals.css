@@ -109,3 +109,10 @@ body {
   animation: orb-breathe 2.4s ease-in-out infinite;
 }
 @keyframes orb-breathe { 50% { transform: scale(1.03); opacity: .85; } }
+
+/* Still picture shown where the browser can't draw 3D. */
+.halo-still { animation: halo-float 6s ease-in-out infinite; filter: drop-shadow(0 30px 60px rgba(139, 92, 246, .25)); }
+@keyframes halo-float { 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .halo-still { animation: none; } }
+.no-webgl .drag-only { display: none; }
+.no-webgl [data-drag-spin] { cursor: auto; }

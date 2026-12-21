@@ -73,7 +73,7 @@ export default function Home() {
             </div>
           </div>
           <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-haze md:flex">
-            Drag to spin · scroll to explore
+            <span className="drag-only">Drag to spin · </span>scroll to explore
             <span className="h-10 w-px animate-pulse bg-gradient-to-b from-white/60 to-transparent" />
           </div>
         </section>
