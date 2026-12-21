@@ -12,7 +12,6 @@ A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker
 - **Drag to spin.** Grab the speaker in the hero and flick it; it keeps a little momentum.
 - **Working reservation flow.** Finish, quantity and stereo-pair pricing, a reservation code and ticket animation. It's a demo: nothing is charged and nothing leaves the browser (saved in localStorage).
 - **Phone-first and accessible.** The 3D scene re-frames for small screens, pixel density is capped, and `prefers-reduced-motion` turns the motion off.
-
 - **Works everywhere.** Where a browser can't draw 3D (graphics acceleration off, older devices, some in-app browsers), the page shows a still picture of the speaker instead of crashing, and everything else, including the demo beat and the reservation, still works.
 
 ## Stack
