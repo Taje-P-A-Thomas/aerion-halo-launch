@@ -112,7 +112,7 @@ body {
 
 /* Still picture shown where the browser can't draw 3D. */
 .halo-still { animation: halo-float 6s ease-in-out infinite; filter: drop-shadow(0 30px 60px rgba(139, 92, 246, .25)); }
-@keyframes halo-float { 50% { translate: 0 -10px; } }
+@keyframes halo-float { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .halo-still { animation: none; } }
 .no-webgl .drag-only { display: none; }
 .no-webgl [data-drag-spin] { cursor: auto; }
