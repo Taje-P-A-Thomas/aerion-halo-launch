@@ -9,16 +9,28 @@ export default function Intro() {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    // The intro plays once per visit; returning in the same session goes straight to the page.
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("aerion-intro") === "1";
+      sessionStorage.setItem("aerion-intro", "1");
+    } catch {}
+    if (reduce || seen) {
       setDone(true);
       return;
     }
     const tl = gsap.timeline({ onComplete: () => setDone(true) });
+    // A click, tap or key press skips it.
+    const skip = () => tl.progress(1);
+    window.addEventListener("pointerdown", skip, { once: true });
+    window.addEventListener("keydown", skip, { once: true });
     tl.from("[data-intro-letter]", { yPercent: 120, opacity: 0, stagger: 0.05, duration: 0.7, ease: "expo.out" })
       .to("[data-intro-bar]", { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, "<0.1")
       .to("[data-intro-letter]", { yPercent: -120, opacity: 0, stagger: 0.03, duration: 0.5, ease: "expo.in" }, "+=0.15")
       .to(el.current, { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "expo.inOut" }, "-=0.2");
     return () => {
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
       tl.kill();
     };
   }, []);

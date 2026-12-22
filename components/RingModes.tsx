@@ -44,14 +44,14 @@ export default function RingModes() {
       const accent = getFinish().accent;
       const time = t / 1000;
       const bw = w / bars;
+      const an = getAnalyser();
+      if (an) an.getByteFrequencyData(freq);
       for (let i = 0; i < bars; i++) {
         const x = i / bars;
         const near = Math.exp(-Math.pow((x - px) * 6, 2));
         let target: number;
-        const an = getAnalyser();
         if (an) {
           // Real spectrum from the demo beat.
-          an.getByteFrequencyData(freq);
           const bin = Math.floor(Math.pow(x, 1.6) * 90) + 1;
           target = freq[bin] / 255;
         } else if (store.ringMode === "pulse") {
@@ -74,10 +74,17 @@ export default function RingModes() {
         ctx.roundRect(i * bw + bw * 0.18, h - bh, bw * 0.64, bh, r);
         ctx.fill();
       }
-      raf = requestAnimationFrame(draw);
+      raf = visible ? requestAnimationFrame(draw) : 0;
     };
-    raf = requestAnimationFrame(draw);
+    // Only animate while the visualiser is on screen, to save battery.
+    let visible = false;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    });
+    io.observe(c);
     return () => {
+      io.disconnect();
       cancelAnimationFrame(raf);
       c.removeEventListener("pointermove", onMove);
     };

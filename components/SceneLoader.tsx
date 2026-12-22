@@ -35,11 +35,32 @@ class SceneBoundary extends Component<{ onFail: () => void; children: ReactNode 
 }
 
 export default function SceneLoader() {
-  const [mode, setMode] = useState<"checking" | "3d" | "still">("checking");
+  const [mode, setMode] = useState<"checking" | "poster" | "3d" | "still">("poster");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setMode(canUseWebGL() ? "3d" : "still");
+    // Show the still speaker first so the page is usable at once, then build
+    // the 3D scene as soon as the visitor moves, scrolls, taps or types
+    // (or after a few seconds if they don't), so it never delays the first view.
+    // Browsers that can't draw 3D keep the still picture.
+
+    const events = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+    let done = false;
+    const start = () => {
+      if (done) return;
+      done = true;
+      events.forEach((e) => window.removeEventListener(e, start));
+      setMode(canUseWebGL() ? "3d" : "still");
+    };
+    events.forEach((e) => window.addEventListener(e, start, { passive: true, once: true }));
+    const t = window.setTimeout(start, 8000);
+    return () => {
+      window.clearTimeout(t);
+      events.forEach((e) => window.removeEventListener(e, start));
+    };
+  }, []);
+
+  useEffect(() => {
     if (store.sceneReady) setReady(true);
     const on = () => setTimeout(() => setReady(true), 150);
     window.addEventListener("aerion-scene-ready", on);
@@ -47,6 +68,7 @@ export default function SceneLoader() {
   }, []);
 
   const still = mode === "still";
+  const showPicture = still || ((mode === "poster" || mode === "3d") && !ready);
   useEffect(() => {
     document.documentElement.classList.toggle("no-webgl", still);
   }, [still]);
@@ -55,17 +77,21 @@ export default function SceneLoader() {
       {/* A glowing placeholder orb holds the space while the 3D scene loads. */}
       <div
         aria-hidden
-        className={`absolute left-1/2 top-[30%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-700 md:left-[75%] md:top-1/2 md:h-80 md:w-80 ${ready || still ? "opacity-0" : "opacity-100"}`}
+        className={`absolute left-1/2 top-[30%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-700 md:left-[75%] md:top-1/2 md:h-80 md:w-80 ${mode === "checking" ? "opacity-100" : "opacity-0"}`}
       >
         <div className="orb-poster h-full w-full rounded-full" />
       </div>
-      {still && (
+      {mode !== "checking" && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src="/halo-still.webp"
           alt=""
           aria-hidden
-          className="halo-still absolute left-1/2 top-[30%] w-64 -translate-x-1/2 -translate-y-1/2 opacity-60 md:left-[76%] md:top-1/2 md:w-[26rem] md:opacity-100"
+          width={600}
+          height={620}
+          fetchPriority="high"
+          decoding="async"
+          className={`halo-still transition-opacity duration-1000 ${showPicture ? "" : "!opacity-0"} absolute left-1/2 top-[30%] w-64 -translate-x-1/2 -translate-y-1/2 opacity-60 md:left-[76%] md:top-1/2 md:w-[26rem] md:opacity-100`}
         />
       )}
       {mode === "3d" && (

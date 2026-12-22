@@ -82,46 +82,6 @@ export default function ScrollSetup() {
         });
       });
 
-      // Headline reveals, line by line.
-      gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
-        const split = SplitText.create(el, { type: "lines,words", mask: "lines", linesClass: "split-line" });
-        gsap.from(split.words, {
-          yPercent: 110,
-          opacity: 0,
-          duration: 1,
-          ease: "expo.out",
-          stagger: 0.04,
-          scrollTrigger: { trigger: el, start: "top 85%" },
-        });
-      });
-
-      // Fade-and-rise for anything tagged data-reveal, staggered within groups.
-      gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
-        gsap.from(group.querySelectorAll("[data-reveal]"), {
-          y: 40,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          stagger: 0.08,
-          scrollTrigger: { trigger: group, start: "top 80%" },
-        });
-      });
-
-      // Number counters.
-      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
-        const end = Number(el.dataset.count);
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: end,
-          duration: 1.8,
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 85%" },
-          onUpdate: () => {
-            el.textContent = Math.round(obj.v).toLocaleString();
-          },
-        });
-      });
-
       // Marquee speeds up with scroll velocity.
       const marquee = document.querySelector<HTMLElement>("[data-marquee]");
       if (marquee && !store.reducedMotion) {
@@ -138,6 +98,76 @@ export default function ScrollSetup() {
       gsap.to("[data-progress]", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     });
 
+
+    // Below-the-fold effects are set up in small pieces while the browser is idle,
+    // so the first view is ready to use straight away.
+    const jobs: (() => void)[] = [];
+    const hero = document.querySelector<HTMLElement>("[data-split]");
+    const splitOne = (el: HTMLElement) => {
+      const split = SplitText.create(el, { type: "lines,words", mask: "lines", linesClass: "split-line" });
+      gsap.from(split.words, {
+        yPercent: 110,
+        opacity: 0,
+        duration: 1,
+        ease: "expo.out",
+        stagger: 0.04,
+        scrollTrigger: { trigger: el, start: "top 85%" },
+      });
+    };
+    if (hero) ctx.add(() => splitOne(hero));
+    gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
+      if (el !== hero) jobs.push(() => ctx.add(() => splitOne(el)));
+    });
+    gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
+      jobs.push(() =>
+        ctx.add(() => {
+          gsap.from(group.querySelectorAll("[data-reveal]"), {
+            y: 40,
+            opacity: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            stagger: 0.08,
+            scrollTrigger: { trigger: group, start: "top 80%" },
+          });
+        }),
+      );
+    });
+    // Counters show their real number in the page; they count up from zero when seen.
+    gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
+      jobs.push(() =>
+        ctx.add(() => {
+          const end = Number(el.dataset.count);
+          const obj = { v: 0 };
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 85%",
+            once: true,
+            onEnter: () => {
+              if (store.reducedMotion) return;
+              gsap.fromTo(obj, { v: 0 }, {
+                v: end,
+                duration: 1.8,
+                ease: "power2.out",
+                onUpdate: () => {
+                  el.textContent = Math.round(obj.v).toLocaleString("en-US");
+                },
+              });
+            },
+          });
+        }),
+      );
+    });
+    type IdleCb = (cb: (d: { timeRemaining: () => number }) => void, o?: { timeout: number }) => number;
+    const ric: IdleCb = (window as unknown as { requestIdleCallback?: IdleCb }).requestIdleCallback ?? ((cb) => window.setTimeout(() => cb({ timeRemaining: () => 8 }), 120));
+    let cancelled = false;
+    const pump = (d: { timeRemaining: () => number }) => {
+      if (cancelled) return;
+      while (jobs.length && d.timeRemaining() > 4) jobs.shift()!();
+      if (jobs.length) ric(pump, { timeout: 600 });
+      else ScrollTrigger.refresh();
+    };
+    ric(pump, { timeout: 600 });
+
     const onResize = () => {
       store.isMobile = window.matchMedia("(max-width: 767px)").matches;
       ScrollTrigger.refresh();
@@ -146,6 +176,7 @@ export default function ScrollSetup() {
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
     return () => {
+      cancelled = true;
       ctx.revert();
       lenis?.destroy();
       document.removeEventListener("click", onClick);

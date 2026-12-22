@@ -73,7 +73,9 @@ export default function Home() {
             </div>
           </div>
           <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-haze md:flex">
-            <span className="drag-only">Drag to spin · </span>scroll to explore
+            <span>
+              <span className="drag-only">Drag to spin · </span>scroll to explore
+            </span>
             <span className="h-10 w-px animate-pulse bg-gradient-to-b from-white/60 to-transparent" />
           </div>
         </section>
@@ -212,7 +214,7 @@ export default function Home() {
               {specs.map((s) => (
                 <div data-reveal key={s.label} className="glass rounded-3xl p-6">
                   <p className="font-display text-5xl font-semibold md:text-6xl">
-                    <span data-count={s.n}>0</span>
+                    <span data-count={s.n}>{s.n.toLocaleString("en-US")}</span>
                     <span className="ml-1 text-2xl text-haze">{s.unit}</span>
                   </p>
                   <p className="mt-3 text-sm text-haze">{s.label}</p>
