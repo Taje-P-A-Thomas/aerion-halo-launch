@@ -31,9 +31,14 @@ export default function Nav() {
         aria-label="Main"
       >
         <a href="#top" className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
-          <span className="relative inline-block h-5 w-5 rounded-full bg-[#2a2c31] ring-2 ring-violet/80">
-            <span className="absolute inset-x-1 top-0.5 h-0.5 rounded-full bg-cyan" />
-          </span>
+          <svg aria-hidden="true" viewBox="0 0 32 32" className="h-7 w-7">
+            <defs>
+              <radialGradient id="nav-orb" cx=".38" cy=".32" r=".75"><stop offset="0" stopColor="#5b6070" /><stop offset=".6" stopColor="#2a2c33" /><stop offset="1" stopColor="#0e0f13" /></radialGradient>
+              <linearGradient id="nav-ring" x1="0" x2="1"><stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#22d3ee" /></linearGradient>
+            </defs>
+            <circle cx="16" cy="18.5" r="10" fill="url(#nav-orb)" />
+            <ellipse cx="16" cy="10.5" rx="9" ry="2.6" fill="none" stroke="url(#nav-ring)" strokeWidth="2" />
+          </svg>
           Aerion
         </a>
         <ul className="hidden items-center gap-7 text-sm text-haze md:flex">
