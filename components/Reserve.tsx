@@ -3,9 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import gsap from "gsap";
 import FinishPicker, { useFinish } from "./FinishPicker";
+import PayPalButtons, { paypalEnabled } from "./PayPalButtons";
 import { finishes } from "@/lib/store";
 
-type Reservation = { code: string; finish: string; qty: number; total: number; at: string };
+// deposit and paypalOrderId are set only when a deposit was paid with PayPal (sandbox).
+type Reservation = { code: string; finish: string; qty: number; total: number; at: string; deposit?: number; paypalOrderId?: string };
+
+// Refundable deposit per speaker, taken off the price when it ships.
+const DEPOSIT_PER_UNIT = 50;
 
 function makeCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -20,6 +25,8 @@ export default function Reserve() {
   const [qty, setQty] = useState(1);
   const [stereo, setStereo] = useState(false);
   const [saved, setSaved] = useState<Reservation | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [payMsg, setPayMsg] = useState<"" | "error" | "cancelled">("");
 
   useEffect(() => {
     try {
@@ -30,11 +37,18 @@ export default function Reserve() {
 
   const units = stereo ? qty * 2 : qty;
   const total = useMemo(() => units * finish.price - (stereo ? qty * 40 : 0), [units, finish.price, stereo, qty]);
+  const deposit = units * DEPOSIT_PER_UNIT;
 
-  function reserve() {
+  function reserve(paid?: { orderId: string; deposit: number }) {
     const r: Reservation = { code: makeCode(), finish: finish.name, qty: units, total, at: new Date().toISOString() };
+    if (paid) {
+      r.deposit = paid.deposit;
+      r.paypalOrderId = paid.orderId;
+    }
     localStorage.setItem("aerion-reservation", JSON.stringify(r));
     setSaved(r);
+    setPaying(false);
+    setPayMsg("");
     requestAnimationFrame(() => {
       gsap.fromTo("[data-burst]", { scale: 0, opacity: 1 }, { scale: 1, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.02 });
       gsap.from("[data-ticket]", { y: 30, opacity: 0, rotate: -3, duration: 0.8, ease: "back.out(1.6)" });
@@ -66,13 +80,19 @@ export default function Reserve() {
             </div>
             <div>
               <p className="mb-3 text-sm uppercase tracking-[0.2em] text-haze">3 · Stereo pair</p>
-              <label className="flex cursor-pointer items-center gap-3">
-                <span className={`relative h-7 w-12 rounded-full transition-colors ${stereo ? "bg-violet" : "bg-white/15"}`}>
-                  <input type="checkbox" className="sr-only" checked={stereo} onChange={(e) => setStereo(e.target.checked)} />
+              {/* One real switch: the track, the knob and the text all toggle it, by tap, Space or Enter. */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={stereo}
+                onClick={() => setStereo((v) => !v)}
+                className="flex cursor-pointer items-center gap-3 rounded-full py-1 pr-2 text-left"
+              >
+                <span aria-hidden className={`pointer-events-none relative h-7 w-12 shrink-0 rounded-full transition-colors ${stereo ? "bg-violet" : "bg-white/15"}`}>
                   <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${stereo ? "left-6" : "left-1"}`} />
                 </span>
                 <span className="text-haze">Two per order, $40 off each pair</span>
-              </label>
+              </button>
             </div>
           </div>
           <div className="flex flex-col items-start justify-between gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
@@ -82,13 +102,53 @@ export default function Reserve() {
               </p>
               <p className="font-display text-4xl font-semibold">${total.toLocaleString()}</p>
             </div>
-            <button className="btn-primary" onClick={reserve}>
+            <button className="btn-primary" onClick={() => reserve()}>
               Reserve, pay nothing today
             </button>
           </div>
-          <p className="text-xs text-haze">
-            Concept demo: no payment is taken and nothing leaves your browser. Your reservation is saved on this device only.
+          {paypalEnabled && (
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                  <p className="font-display text-lg font-semibold">Or pay a ${deposit.toLocaleString()} deposit now</p>
+                  <p className="text-sm text-haze">
+                    ${DEPOSIT_PER_UNIT} per speaker × {units}, taken off the ${total.toLocaleString()} total when it ships. PayPal test sandbox: no real money moves.
+                  </p>
+                </div>
+                {!paying && (
+                  <button className="btn-ghost shrink-0" onClick={() => { setPaying(true); setPayMsg(""); }}>
+                    Pay deposit now
+                  </button>
+                )}
+              </div>
+              {paying && (
+                <div className="mt-5">
+                  <PayPalButtons
+                    amount={deposit}
+                    description={`Aerion Halo deposit · ${units} × ${finish.name} (concept, sandbox)`}
+                    onPaid={(orderId) => reserve({ orderId, deposit })}
+                    onError={() => setPayMsg("error")}
+                    onCancel={() => setPayMsg("cancelled")}
+                    loadingText="Loading PayPal…"
+                    failedText="PayPal couldn't load right now. You can still reserve and pay nothing today."
+                  />
+                  {payMsg === "error" && <p className="mt-3 text-sm text-rose-200">PayPal didn&apos;t finish the payment, so nothing was charged. Try again or reserve without a deposit.</p>}
+                  {payMsg === "cancelled" && <p className="mt-3 text-sm text-haze">PayPal window closed. Nothing was charged.</p>}
+                  <button className="mt-3 text-sm text-haze underline underline-offset-4 hover:text-white" onClick={() => { setPaying(false); setPayMsg(""); }}>
+                    Not now
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="text-xs text-haze">
+          <p>
+            {paypalEnabled
+              ? "Concept demo: deposits run in PayPal's test sandbox, so no real money moves. Your reservation is saved on this device only."
+              : "Concept demo: no payment is taken and nothing leaves your browser. Your reservation is saved on this device only."}
           </p>
+          {!paypalEnabled && <p className="mt-1">Card payments use PayPal&apos;s test sandbox once it&apos;s connected.</p>}
+          </div>
         </div>
       ) : (
         <div className="relative flex flex-col items-center py-6 text-center">
@@ -103,9 +163,21 @@ export default function Reserve() {
           <div data-ticket className="relative w-full max-w-md rounded-3xl border border-white/15 bg-gradient-to-br from-violet/30 to-cyan/10 p-7">
             <p className="text-sm uppercase tracking-[0.25em] text-haze">You&apos;re on the list</p>
             <p className="mt-3 font-display text-4xl font-semibold tracking-wider">{saved.code}</p>
-            <p className="mt-3 text-haze">
-              {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} held, not charged
-            </p>
+            {saved.paypalOrderId && saved.deposit ? (
+              <>
+                <p className="mt-3 text-haze">
+                  {saved.qty} × Halo in {saved.finish} · ${saved.deposit.toLocaleString()} deposit paid with PayPal (sandbox) · $
+                  {(saved.total - saved.deposit).toLocaleString()} due when it ships
+                </p>
+                <p className="mt-3 text-xs text-haze">
+                  PayPal order <span className="font-mono text-white">{saved.paypalOrderId}</span>
+                </p>
+              </>
+            ) : (
+              <p className="mt-3 text-haze">
+                {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} held, not charged
+              </p>
+            )}
           </div>
           <button
             className="btn-ghost mt-8"

@@ -11,6 +11,7 @@ A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker
 - **Real, audio-reactive light.** A demo beat is synthesised live with the Web Audio API; the light ring and the visualiser follow its actual loudness and frequency spectrum.
 - **Drag to spin.** Grab the speaker in the hero and flick it; it keeps a little momentum.
 - **Working reservation flow.** Finish, quantity and stereo-pair pricing, a reservation code and ticket animation. It's a demo: nothing is charged and nothing leaves the browser (saved in localStorage).
+- **Optional PayPal (sandbox) deposit.** When a PayPal sandbox client ID is set, the Reserve section adds "Pay deposit now": a $50-per-speaker deposit (shown up front, taken off the total at shipping) paid through PayPal's test sandbox, created and captured in the browser, with the PayPal order id on the ticket. Without it, the page reserves exactly as before.
 - **Phone-first and accessible.** The 3D scene re-frames for small screens, pixel density is capped, and `prefers-reduced-motion` turns the motion off.
 - **Fast first view.** A still picture of the speaker paints at once; the 3D scene is built the moment you move, scroll, tap or type, so it never holds up the page (Lighthouse: 93–94 mobile, 98 desktop, 100 accessibility). The intro plays once per visit and a tap skips it.
 - **Works everywhere.** Where a browser can't draw 3D (graphics acceleration off, older devices, some in-app browsers), the page shows a still picture of the speaker instead of crashing, and everything else, including the demo beat and the reservation, still works.
@@ -36,3 +37,16 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build && npm start
 ```
+
+## PayPal sandbox (optional)
+
+Without `NEXT_PUBLIC_PAYPAL_CLIENT_ID` the Reserve section works as before ("Reserve, pay nothing today") with a small note that card payments use PayPal's test sandbox once it's connected. To switch on the deposit:
+
+1. Sign in at [developer.paypal.com](https://developer.paypal.com) and open **Apps & Credentials**.
+2. Make sure the **Sandbox** toggle is selected, then **Create App** (type: Merchant).
+3. Copy the app's **Client ID** (not the secret).
+4. In the Vercel project: **Settings → Environment Variables**, add `NEXT_PUBLIC_PAYPAL_CLIENT_ID` with that Client ID.
+5. **Redeploy** (the value is built into the page, so a new deployment is needed).
+6. Test with a **sandbox personal account** from **Testing Tools → Sandbox Accounts** in the PayPal developer dashboard. No real money moves.
+
+The PayPal SDK loads only after "Pay deposit now" is pressed, so it never slows the first view. Orders are created and captured client-side, which suits a sandbox demo; a live store would do this on a server with the client secret.
