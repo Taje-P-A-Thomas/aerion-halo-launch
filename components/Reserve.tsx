@@ -175,7 +175,7 @@ export default function Reserve() {
               </>
             ) : (
               <p className="mt-3 text-haze">
-                {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} held, not charged
+                {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} reserved, nothing charged
               </p>
             )}
           </div>
