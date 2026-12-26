@@ -5,19 +5,10 @@ import gsap from "gsap";
 import FinishPicker, { useFinish } from "./FinishPicker";
 import PayPalButtons, { paypalEnabled } from "./PayPalButtons";
 import { finishes, stillFor } from "@/lib/store";
+import { clampQty, DEPOSIT_PER_UNIT, depositFor, makeCode, totalFor, unitsFor } from "@/lib/reserve";
 
 // deposit and paypalOrderId are set only when a deposit was paid with PayPal (sandbox).
 type Reservation = { code: string; finish: string; qty: number; total: number; at: string; deposit?: number; paypalOrderId?: string };
-
-// Refundable deposit per speaker, taken off the price when it ships.
-const DEPOSIT_PER_UNIT = 50;
-
-function makeCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let s = "HALO-";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return s;
-}
 
 export default function Reserve() {
   const finishId = useFinish();
@@ -35,9 +26,9 @@ export default function Reserve() {
     } catch {}
   }, []);
 
-  const units = stereo ? qty * 2 : qty;
-  const total = useMemo(() => units * finish.price - (stereo ? qty * 40 : 0), [units, finish.price, stereo, qty]);
-  const deposit = units * DEPOSIT_PER_UNIT;
+  const units = unitsFor(qty, stereo);
+  const total = useMemo(() => totalFor(qty, stereo, finish.price), [finish.price, stereo, qty]);
+  const deposit = depositFor(units);
 
   function reserve(paid?: { orderId: string; deposit: number }) {
     const r: Reservation = { code: makeCode(), finish: finish.name, qty: units, total, at: new Date().toISOString() };
@@ -67,13 +58,13 @@ export default function Reserve() {
             <div>
               <p className="mb-3 text-sm uppercase tracking-[0.2em] text-haze">2 · Quantity</p>
               <div className="inline-flex items-center rounded-full border border-white/15">
-                <button className="h-11 w-11 text-xl" aria-label="Fewer speakers" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                <button className="h-11 w-11 text-xl" aria-label="Fewer speakers" onClick={() => setQty((q) => clampQty(q - 1))}>
                   −
                 </button>
                 <span className="w-10 text-center font-display text-xl" aria-live="polite">
                   {qty}
                 </span>
-                <button className="h-11 w-11 text-xl" aria-label="More speakers" onClick={() => setQty((q) => Math.min(4, q + 1))}>
+                <button className="h-11 w-11 text-xl" aria-label="More speakers" onClick={() => setQty((q) => clampQty(q + 1))}>
                   +
                 </button>
               </div>

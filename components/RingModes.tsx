@@ -3,12 +3,9 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getFinish, setRingMode, store, subscribe, type RingMode } from "@/lib/store";
 import { getAnalyser, onAudioChange, startBeat, stopBeat } from "@/lib/audio";
+import { binFor, idleBarTarget, ringModes, withPointer } from "@/lib/ringModes";
 
-const modes: { id: RingMode; name: string; text: string }[] = [
-  { id: "pulse", name: "Pulse", text: "Beats light the ring in time with the kick drum." },
-  { id: "aurora", name: "Aurora", text: "Slow colour drifts that follow the mood of the track." },
-  { id: "calm", name: "Calm", text: "A soft breathing glow for late nights." },
-];
+const modes = ringModes;
 
 export default function RingModes() {
   const mode = useSyncExternalStore(subscribe, () => store.ringMode, () => "pulse" as RingMode);
@@ -48,21 +45,9 @@ export default function RingModes() {
       if (an) an.getByteFrequencyData(freq);
       for (let i = 0; i < bars; i++) {
         const x = i / bars;
-        const near = Math.exp(-Math.pow((x - px) * 6, 2));
-        let target: number;
-        if (an) {
-          // Real spectrum from the demo beat.
-          const bin = Math.floor(Math.pow(x, 1.6) * 90) + 1;
-          target = freq[bin] / 255;
-        } else if (store.ringMode === "pulse") {
-          const kick = Math.pow(Math.max(0, Math.sin(time * 4.2)), 6);
-          target = 0.15 + kick * (0.6 - Math.abs(x - 0.5)) + Math.abs(Math.sin(i * 1.7 + time * 6)) * 0.2;
-        } else if (store.ringMode === "aurora") {
-          target = 0.3 + 0.25 * Math.sin(i * 0.25 + time * 1.4) + 0.15 * Math.sin(i * 0.6 - time * 0.8);
-        } else {
-          target = 0.18 + 0.08 * Math.sin(time * 0.8 + i * 0.1);
-        }
-        target = Math.min(1, target + near * 0.45);
+        // Real spectrum from the demo beat when it plays, otherwise the mode's idle pattern.
+        let target = an ? freq[binFor(x)] / 255 : idleBarTarget(store.ringMode, i, bars, time);
+        target = withPointer(target, x, px);
         heights[i] += (target - heights[i]) * 0.18;
         const bh = Math.max(3, heights[i] * h * 0.9);
         const grad = ctx.createLinearGradient(0, h, 0, h - bh);

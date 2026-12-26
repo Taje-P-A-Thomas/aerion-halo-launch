@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { capturedOrderId, depositOrder, isPaypalEnabled, paypalSdkUrl } from '@/lib/paypal'
 
 // Optional PayPal checkout (sandbox). It only exists when the public client ID
 // is set in the environment; without it the site books exactly as before.
 const CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || ''
-export const paypalEnabled = CLIENT_ID.trim().length > 0
+export const paypalEnabled = isPaypalEnabled(CLIENT_ID)
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
@@ -22,7 +23,7 @@ function loadSdk(): Promise<any> {
   if (!sdk) {
     sdk = new Promise((resolve, reject) => {
       const s = document.createElement('script')
-      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(CLIENT_ID)}&currency=USD&intent=capture`
+      s.src = paypalSdkUrl(CLIENT_ID)
       s.async = true
       s.dataset.paypalSdk = 'aerion-halo'
       s.onload = () => (window.paypal ? resolve(window.paypal) : reject(new Error('PayPal SDK missing')))
@@ -72,15 +73,13 @@ export default function PayPalButtons({ amount, description, beforeCreate, onPai
               stopped = true
               throw new Error('stopped')
             }
-            return actions.order.create({
-              intent: 'CAPTURE',
-              purchase_units: [{ description: cb.current.description.slice(0, 127), amount: { currency_code: 'USD', value: cb.current.amount.toFixed(2) } }],
-            })
+            return actions.order.create(depositOrder(cb.current.description, cb.current.amount))
           },
           onApprove: async (_data: unknown, actions: any) => {
             const details = await actions.order.capture()
-            if (details?.status !== 'COMPLETED' || typeof details.id !== 'string') throw new Error('Capture not completed')
-            await cb.current.onPaid(details.id)
+            const orderId = capturedOrderId(details)
+            if (!orderId) throw new Error('Capture not completed')
+            await cb.current.onPaid(orderId)
           },
           onCancel: () => cb.current.onCancel?.(),
           onError: () => {

@@ -59,6 +59,19 @@ export function subscribe(l: Listener) {
   };
 }
 
+// Arrow keys step through finishes like a radio group: +1, -1, or 0 for any other key.
+export function arrowStep(key: string) {
+  if (key === "ArrowRight" || key === "ArrowDown") return 1;
+  if (key === "ArrowLeft" || key === "ArrowUp") return -1;
+  return 0;
+}
+
+// The finish `step` places after `current`, wrapping round at either end.
+export function stepFinish(current: string, step: number) {
+  const i = finishes.findIndex((f) => f.id === current);
+  return finishes[(i + step + finishes.length) % finishes.length];
+}
+
 export function getFinish() {
   return finishes.find((f) => f.id === store.finish) ?? finishes[0];
 }

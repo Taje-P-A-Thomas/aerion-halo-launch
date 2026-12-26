@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { finishes, setFinish, store, subscribe, type FinishId } from "@/lib/store";
+import { arrowStep, finishes, setFinish, stepFinish, store, subscribe, type FinishId } from "@/lib/store";
 
 export function useFinish(): FinishId {
   return useSyncExternalStore(subscribe, () => store.finish, () => "graphite");
@@ -18,11 +18,10 @@ export default function FinishPicker({ compact = false }: { compact?: boolean })
         className="flex flex-wrap gap-3"
         onKeyDown={(e) => {
           // Arrow keys move between finishes, like any radio group.
-          const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+          const step = arrowStep(e.key);
           if (!step) return;
           e.preventDefault();
-          const i = finishes.findIndex((f) => f.id === current);
-          const next = finishes[(i + step + finishes.length) % finishes.length];
+          const next = stepFinish(current, step);
           setFinish(next.id);
           (e.currentTarget.querySelector(`[data-finish="${next.id}"]`) as HTMLElement | null)?.focus();
         }}
