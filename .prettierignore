@@ -1,0 +1,10 @@
+.next
+out
+build
+dist
+coverage
+node_modules
+public
+package-lock.json
+next-env.d.ts
+*.min.js
