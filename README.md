@@ -1,5 +1,7 @@
 # Aerion Halo — concept product launch page
 
+![CI](https://github.com/Taje-P-A-Thomas/aerion-halo-launch/actions/workflows/ci.yml/badge.svg)
+
 A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker with a living light ring. Aerion is not a real company: this is a concept project by **Taje Thomas** to show modern front-end craft beyond WordPress.
 
 **Live demo:** https://aerion-halo-launch.vercel.app
@@ -39,6 +41,11 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build && npm start
 ```
+
+## Checks
+
+`npm test` runs the unit tests (pricing, codes, finishes, light ring modes, PayPal order building); `npm run lint`, `npm run format:check` and `npm run typecheck` check the code.
+GitHub Actions runs all four plus `npm run build` on every push to main and every pull request.
 
 ## PayPal sandbox (optional)
 
