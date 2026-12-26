@@ -45,6 +45,8 @@ function useFabricTextures() {
 
 const tmpColor = new THREE.Color();
 const tmpColor2 = new THREE.Color();
+const tmpSheen = new THREE.Color();
+const white = new THREE.Color("#ffffff");
 
 function damp(current: number, target: number, lambda: number, dt: number) {
   return THREE.MathUtils.damp(current, target, lambda, dt);
@@ -72,7 +74,7 @@ export default function Halo() {
       new THREE.MeshPhysicalMaterial({
         color: "#2a2c31",
         roughness: 0.92,
-        sheen: 1,
+        sheen: 0.6,
         sheenRoughness: 0.75,
         sheenColor: new THREE.Color("#8a90a6"),
         bumpMap: bump,
@@ -132,10 +134,14 @@ export default function Halo() {
     base.current.position.y = -0.98 - ease * 1.1;
     woofer.current.visible = chip.current.visible = battery.current.visible = e > 0.02;
 
-    // Finish colour.
+    // Finish colour: the fabric and its sheen both take the chosen dye, so a
+    // light finish like Coral or Sand reads clearly instead of washing out grey.
     const fin = getFinish();
     tmpColor.set(fin.fabric);
-    fabric.color.lerp(tmpColor, Math.min(1, dt * 4));
+    const blend = Math.min(1, dt * 6);
+    fabric.color.lerp(tmpColor, blend);
+    tmpSheen.copy(tmpColor).lerp(white, 0.35);
+    fabric.sheenColor.lerp(tmpSheen, blend);
 
     // Light ring animation by mode.
     const time = frame.clock.elapsedTime;

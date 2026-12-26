@@ -44,20 +44,21 @@ export default function Nav() {
         <ul className="hidden items-center gap-7 text-sm text-haze md:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a className="transition-colors hover:text-white" href={l.href}>
+              <a className="inline-flex min-h-11 items-center transition-colors hover:text-white" href={l.href}>
                 {l.label}
               </a>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <a href="#reserve" className="btn-primary !px-4 !py-2 text-sm">
+          <a href="#reserve" className="btn-primary !px-5 !py-2 text-sm">
             Reserve
           </a>
           <button
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/15 md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/15 md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
           >
             <span className="relative block h-3 w-4">
@@ -69,6 +70,8 @@ export default function Nav() {
         </div>
       </nav>
       <div
+        id="mobile-menu"
+        inert={!open}
         className={`glass mx-3 mt-2 overflow-hidden rounded-3xl transition-all duration-500 md:hidden ${
           open ? "max-h-96 opacity-100" : "pointer-events-none max-h-0 opacity-0"
         }`}

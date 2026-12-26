@@ -75,10 +75,10 @@ body {
 [data-part].is-active { opacity: 1; transform: translateX(6px); border-color: rgba(167, 139, 250, .6); }
 
 .btn-primary {
-  position: relative;
+  position: relative; min-height: 44px;
   display: inline-flex; align-items: center; gap: .5rem;
   padding: .9rem 1.5rem; border-radius: 999px;
-  background: linear-gradient(120deg, #8b5cf6, #6366f1 50%, #06b6d4);
+  background: linear-gradient(120deg, #7c3aed, #4f46e5 50%, #0e7490);
   background-size: 200% 100%;
   font-weight: 600; color: white;
   transition: background-position .6s ease, transform .2s ease, box-shadow .3s;
@@ -86,6 +86,7 @@ body {
 }
 .btn-primary:hover { background-position: 100% 0; transform: translateY(-2px); }
 .btn-ghost {
+  min-height: 44px;
   display: inline-flex; align-items: center; gap: .5rem;
   padding: .9rem 1.4rem; border-radius: 999px;
   border: 1px solid rgba(255,255,255,.18); color: #e4e4ee; font-weight: 500;
@@ -99,8 +100,9 @@ body {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Keep descenders (g, y, p) visible inside SplitText's line masks. */
-.split-line { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+/* Keep descenders (g, y, p) and end punctuation visible inside SplitText's
+   line masks: the room goes on the clipping mask itself, not the line inside. */
+.split-line-mask { padding: 0 0.08em 0.2em; margin: 0 -0.08em -0.2em; }
 [data-drag-spin] { cursor: grab; }
 [data-drag-spin]:active { cursor: grabbing; }
 .orb-poster {
@@ -116,3 +118,8 @@ body {
 @media (prefers-reduced-motion: reduce) { .halo-still { animation: none; } }
 .no-webgl .drag-only { display: none; }
 .no-webgl [data-drag-spin] { cursor: auto; }
+
+.skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 80; padding: .75rem 1.1rem; border-radius: 999px; background: #fff; color: #07070b; font-weight: 600; transition: top .2s; }
+.skip-link:focus { top: 1rem; }
+/* The tinted still of the speaker that follows the chosen finish. */
+.halo-swatch { filter: drop-shadow(0 10px 20px rgba(0,0,0,.45)); }

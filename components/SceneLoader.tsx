@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState, type ReactNode } from "react";
-import { store } from "@/lib/store";
+import { finishes, stillFor, store } from "@/lib/store";
+import { useFinish } from "./FinishPicker";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
@@ -67,6 +68,7 @@ export default function SceneLoader() {
     return () => window.removeEventListener("aerion-scene-ready", on);
   }, []);
 
+  const finish = useFinish();
   const still = mode === "still";
   const showPicture = still || ((mode === "poster" || mode === "3d") && !ready);
   useEffect(() => {
@@ -81,19 +83,24 @@ export default function SceneLoader() {
       >
         <div className="orb-poster h-full w-full rounded-full" />
       </div>
-      {mode !== "checking" && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/halo-still.webp"
-          alt=""
-          aria-hidden
-          width={600}
-          height={620}
-          fetchPriority="high"
-          decoding="async"
-          className={`halo-still transition-opacity duration-1000 ${showPicture ? "" : "!opacity-0"} absolute left-1/2 top-[30%] w-64 -translate-x-1/2 -translate-y-1/2 opacity-60 md:left-[76%] md:top-1/2 md:w-[26rem] md:opacity-100`}
-        />
-      )}
+      {mode !== "checking" &&
+        // Only the default finish loads up front; the others load once picked.
+        finishes
+          .filter((f) => f.id === "graphite" || f.id === finish)
+          .map((f) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={f.id}
+              src={stillFor(f.id)}
+              alt=""
+              aria-hidden
+              width={600}
+              height={620}
+              fetchPriority={f.id === "graphite" ? "high" : "auto"}
+              decoding="async"
+              className={`halo-still transition-opacity duration-700 ${showPicture && f.id === finish ? "" : "!opacity-0"} absolute left-1/2 top-[30%] w-64 -translate-x-1/2 -translate-y-1/2 opacity-60 md:left-[76%] md:top-1/2 md:w-[26rem] md:opacity-100`}
+            />
+          ))}
       {mode === "3d" && (
         <div className={`h-full w-full transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
           <SceneBoundary onFail={() => setMode("still")}>

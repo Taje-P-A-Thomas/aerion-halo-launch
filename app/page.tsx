@@ -38,12 +38,16 @@ const faqs = [
 export default function Home() {
   return (
     <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <Intro />
       <ScrollSetup />
       <SceneLoader />
       <Nav />
 
       <main id="top" className="relative z-10">
+        <span id="main" tabIndex={-1} className="sr-only" />
         {/* Hero */}
         <section
           data-drag-spin

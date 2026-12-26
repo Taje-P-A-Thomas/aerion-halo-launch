@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import gsap from "gsap";
 import FinishPicker, { useFinish } from "./FinishPicker";
 import PayPalButtons, { paypalEnabled } from "./PayPalButtons";
-import { finishes } from "@/lib/store";
+import { finishes, stillFor } from "@/lib/store";
 
 // deposit and paypalOrderId are set only when a deposit was paid with PayPal (sandbox).
 type Reservation = { code: string; finish: string; qty: number; total: number; at: string; deposit?: number; paypalOrderId?: string };
@@ -67,13 +67,13 @@ export default function Reserve() {
             <div>
               <p className="mb-3 text-sm uppercase tracking-[0.2em] text-haze">2 · Quantity</p>
               <div className="inline-flex items-center rounded-full border border-white/15">
-                <button className="h-11 w-11 text-xl" aria-label="Fewer" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                <button className="h-11 w-11 text-xl" aria-label="Fewer speakers" onClick={() => setQty((q) => Math.max(1, q - 1))}>
                   −
                 </button>
                 <span className="w-10 text-center font-display text-xl" aria-live="polite">
                   {qty}
                 </span>
-                <button className="h-11 w-11 text-xl" aria-label="More" onClick={() => setQty((q) => Math.min(4, q + 1))}>
+                <button className="h-11 w-11 text-xl" aria-label="More speakers" onClick={() => setQty((q) => Math.min(4, q + 1))}>
                   +
                 </button>
               </div>
@@ -86,7 +86,7 @@ export default function Reserve() {
                 role="switch"
                 aria-checked={stereo}
                 onClick={() => setStereo((v) => !v)}
-                className="flex cursor-pointer items-center gap-3 rounded-full py-1 pr-2 text-left"
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-full py-1 pr-2 text-left"
               >
                 <span aria-hidden className={`pointer-events-none relative h-7 w-12 shrink-0 rounded-full transition-colors ${stereo ? "bg-violet" : "bg-white/15"}`}>
                   <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${stereo ? "left-6" : "left-1"}`} />
@@ -96,11 +96,21 @@ export default function Reserve() {
             </div>
           </div>
           <div className="flex flex-col items-start justify-between gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm text-haze">
-                {units} × Halo in {finish.name}
-              </p>
-              <p className="font-display text-4xl font-semibold">${total.toLocaleString()}</p>
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={stillFor(finish.id)}
+                alt={`Aerion Halo in ${finish.name}`}
+                width={64}
+                height={66}
+                className="halo-swatch h-16 w-16 shrink-0 object-contain"
+              />
+              <div>
+                <p className="text-sm text-haze">
+                  {units} × Halo in {finish.name}
+                </p>
+                <p className="font-display text-4xl font-semibold" aria-live="polite">${total.toLocaleString()}</p>
+              </div>
             </div>
             <button className="btn-primary" onClick={() => reserve()}>
               Reserve, pay nothing today
@@ -141,14 +151,11 @@ export default function Reserve() {
               )}
             </div>
           )}
-          <div className="text-xs text-haze">
-          <p>
+          <p className="text-xs text-haze">
             {paypalEnabled
               ? "Concept demo: deposits run in PayPal's test sandbox, so no real money moves. Your reservation is saved on this device only."
-              : "Concept demo: no payment is taken and nothing leaves your browser. Your reservation is saved on this device only."}
+              : "Concept demo: reserving takes no payment and nothing leaves your browser. You get a reservation code straight away, saved on this device."}
           </p>
-          {!paypalEnabled && <p className="mt-1">Card payments use PayPal&apos;s test sandbox once it&apos;s connected.</p>}
-          </div>
         </div>
       ) : (
         <div className="relative flex flex-col items-center py-6 text-center">
@@ -161,7 +168,15 @@ export default function Reserve() {
             />
           ))}
           <div data-ticket className="relative w-full max-w-md rounded-3xl border border-white/15 bg-gradient-to-br from-violet/30 to-cyan/10 p-7">
-            <p className="text-sm uppercase tracking-[0.25em] text-haze">You&apos;re on the list</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={stillFor(finishes.find((f) => f.name === saved.finish)?.id ?? "graphite")}
+              alt={`Aerion Halo in ${saved.finish}`}
+              width={96}
+              height={99}
+              className="halo-swatch mx-auto mb-4 h-24 w-24 object-contain"
+            />
+            <p className="text-sm uppercase tracking-[0.25em] text-haze" role="status">You&apos;re on the list</p>
             <p className="mt-3 font-display text-4xl font-semibold tracking-wider">{saved.code}</p>
             {saved.paypalOrderId && saved.deposit ? (
               <>
@@ -174,9 +189,15 @@ export default function Reserve() {
                 </p>
               </>
             ) : (
-              <p className="mt-3 text-haze">
-                {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} reserved, nothing charged
-              </p>
+              <>
+                <p className="mt-3 text-haze">
+                  {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} reserved, nothing charged
+                </p>
+                <p className="mt-3 text-xs text-haze">
+                  Reserved {new Date(saved.at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. Keep this code to
+                  claim your Halo at launch.
+                </p>
+              </>
             )}
           </div>
           <button

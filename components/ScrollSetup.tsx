@@ -104,14 +104,28 @@ export default function ScrollSetup() {
     const jobs: (() => void)[] = [];
     const hero = document.querySelector<HTMLElement>("[data-split]");
     const splitOne = (el: HTMLElement) => {
-      const split = SplitText.create(el, { type: "lines,words", mask: "lines", linesClass: "split-line" });
-      gsap.from(split.words, {
-        yPercent: 110,
-        opacity: 0,
-        duration: 1,
-        ease: "expo.out",
-        stagger: 0.04,
-        scrollTrigger: { trigger: el, start: "top 85%" },
+      // autoSplit re-measures the lines once the display font loads and when the
+      // width changes, so no word is ever left outside its line mask.
+      let played = false;
+      SplitText.create(el, {
+        type: "lines,words",
+        mask: "lines",
+        linesClass: "split-line",
+        autoSplit: true,
+        onSplit: (split) => {
+          if (played) return;
+          return gsap.from(split.words, {
+            yPercent: 125,
+            opacity: 0,
+            duration: 1,
+            ease: "expo.out",
+            stagger: 0.04,
+            scrollTrigger: { trigger: el, start: "top 85%", once: true },
+            onComplete: () => {
+              played = true;
+            },
+          });
+        },
       });
     };
     if (hero) ctx.add(() => splitOne(hero));

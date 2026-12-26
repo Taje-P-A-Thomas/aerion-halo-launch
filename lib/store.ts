@@ -21,6 +21,10 @@ export const finishes = [
 
 export type FinishId = (typeof finishes)[number]["id"];
 
+// A still picture of the speaker in each finish, used where the browser can't
+// draw 3D, before the 3D scene is ready, and as the swatch in the reservation.
+export const stillFor = (id: string) => (id === "graphite" ? "/halo-still.webp" : `/halo-still-${id}.webp`);
+
 export const store = {
   target: { x: 0, y: 0, scale: 1, rotX: 0.12, explode: 0, spin: 0 } as SceneTarget,
   finish: "graphite" as FinishId,

@@ -99,7 +99,7 @@ export default function RingModes() {
             role="tab"
             aria-selected={mode === m.id}
             onClick={() => setRingMode(m.id)}
-            className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+            className={`min-h-11 flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all ${
               mode === m.id ? "bg-white text-ink shadow" : "text-haze hover:text-white"
             }`}
           >
@@ -113,14 +113,14 @@ export default function RingModes() {
       <button
         onClick={() => (playing ? stopBeat() : startBeat())}
         aria-pressed={playing}
-        className={`mt-1 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
+        className={`mt-1 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
           playing ? "border-cyan/60 bg-cyan/10 text-white" : "border-white/15 text-haze hover:text-white"
         }`}
       >
-        <span className={`h-2 w-2 rounded-full ${playing ? "animate-pulse bg-cyan" : "bg-white/40"}`} />
+        <span aria-hidden className={`h-2 w-2 rounded-full ${playing ? "animate-pulse bg-cyan" : "bg-white/40"}`} />
         {playing ? "Stop the demo beat" : "Play a demo beat (sound on)"}
       </button>
-      <canvas ref={canvas} className="mt-3 h-36 w-full cursor-crosshair" aria-label="Animated sound bars; move your pointer across them" />
+      <canvas ref={canvas} role="img" className="mt-3 h-36 w-full cursor-crosshair" aria-label="Animated sound bars that follow the light ring mode and the demo beat" />
     </div>
   );
 }
