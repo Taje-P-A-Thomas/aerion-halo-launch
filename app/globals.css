@@ -16,22 +16,29 @@ html {
   color: #f4f4f8;
   -webkit-font-smoothing: antialiased;
 }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
 
 body {
   font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
-::selection { background: #8b5cf6; color: white; }
+::selection {
+  background: #8b5cf6;
+  color: white;
+}
 
 .bg-aurora {
   background:
     radial-gradient(60vw 50vh at 70% 10%, rgba(139, 92, 246, 0.22), transparent 60%),
     radial-gradient(50vw 45vh at 10% 60%, rgba(34, 211, 238, 0.12), transparent 60%),
-    radial-gradient(70vw 50vh at 50% 110%, rgba(251, 113, 133, 0.1), transparent 60%),
-    var(--color-ink);
+    radial-gradient(70vw 50vh at 50% 110%, rgba(251, 113, 133, 0.1), transparent 60%), var(--color-ink);
 }
 
 .grain::after {
@@ -45,9 +52,16 @@ body {
   animation: grain 8s steps(10) infinite;
 }
 @keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  30% { transform: translate(-3%, 2%); }
-  60% { transform: translate(2%, -4%); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-3%, 2%);
+  }
+  60% {
+    transform: translate(2%, -4%);
+  }
 }
 
 .text-gradient {
@@ -57,7 +71,8 @@ body {
   color: transparent;
 }
 
-.text-gradient div, .text-gradient span {
+.text-gradient div,
+.text-gradient span {
   background: inherit;
   -webkit-background-clip: text;
   background-clip: text;
@@ -71,55 +86,140 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(140%);
 }
 
-[data-part] { opacity: 0.35; transform: translateX(0); transition: opacity .5s, transform .5s, border-color .5s; }
-[data-part].is-active { opacity: 1; transform: translateX(6px); border-color: rgba(167, 139, 250, .6); }
+[data-part] {
+  opacity: 0.35;
+  transform: translateX(0);
+  transition:
+    opacity 0.5s,
+    transform 0.5s,
+    border-color 0.5s;
+}
+[data-part].is-active {
+  opacity: 1;
+  transform: translateX(6px);
+  border-color: rgba(167, 139, 250, 0.6);
+}
 
 .btn-primary {
-  position: relative; min-height: 44px;
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .9rem 1.5rem; border-radius: 999px;
+  position: relative;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
   background: linear-gradient(120deg, #7c3aed, #4f46e5 50%, #0e7490);
   background-size: 200% 100%;
-  font-weight: 600; color: white;
-  transition: background-position .6s ease, transform .2s ease, box-shadow .3s;
-  box-shadow: 0 10px 30px -10px rgba(139, 92, 246, .7);
+  font-weight: 600;
+  color: white;
+  transition:
+    background-position 0.6s ease,
+    transform 0.2s ease,
+    box-shadow 0.3s;
+  box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.7);
 }
-.btn-primary:hover { background-position: 100% 0; transform: translateY(-2px); }
+.btn-primary:hover {
+  background-position: 100% 0;
+  transform: translateY(-2px);
+}
 .btn-ghost {
   min-height: 44px;
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .9rem 1.4rem; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.18); color: #e4e4ee; font-weight: 500;
-  transition: background .3s, border-color .3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e4e4ee;
+  font-weight: 500;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
 }
-.btn-ghost:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.35); }
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.35);
+}
 
-:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; border-radius: 8px; }
+:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Keep descenders (g, y, p) and end punctuation visible inside SplitText's
    line masks: the room goes on the clipping mask itself, not the line inside. */
-.split-line-mask { padding: 0 0.08em 0.2em; margin: 0 -0.08em -0.2em; }
-[data-drag-spin] { cursor: grab; }
-[data-drag-spin]:active { cursor: grabbing; }
+.split-line-mask {
+  padding: 0 0.08em 0.2em;
+  margin: 0 -0.08em -0.2em;
+}
+[data-drag-spin] {
+  cursor: grab;
+}
+[data-drag-spin]:active {
+  cursor: grabbing;
+}
 .orb-poster {
   background: radial-gradient(circle at 35% 30%, #4b4f5c, #2a2c31 45%, #0b0c10 75%);
-  box-shadow: 0 -6px 30px -6px rgba(139, 92, 246, .7) inset, 0 40px 80px -30px rgba(139, 92, 246, .45);
+  box-shadow:
+    0 -6px 30px -6px rgba(139, 92, 246, 0.7) inset,
+    0 40px 80px -30px rgba(139, 92, 246, 0.45);
   animation: orb-breathe 2.4s ease-in-out infinite;
 }
-@keyframes orb-breathe { 50% { transform: scale(1.03); opacity: .85; } }
+@keyframes orb-breathe {
+  50% {
+    transform: scale(1.03);
+    opacity: 0.85;
+  }
+}
 
 /* Still picture shown where the browser can't draw 3D. */
-.halo-still { animation: halo-float 6s ease-in-out infinite; filter: drop-shadow(0 30px 60px rgba(139, 92, 246, .25)); }
-@keyframes halo-float { 50% { transform: translateY(-10px); } }
-@media (prefers-reduced-motion: reduce) { .halo-still { animation: none; } }
-.no-webgl .drag-only { display: none; }
-.no-webgl [data-drag-spin] { cursor: auto; }
+.halo-still {
+  animation: halo-float 6s ease-in-out infinite;
+  filter: drop-shadow(0 30px 60px rgba(139, 92, 246, 0.25));
+}
+@keyframes halo-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo-still {
+    animation: none;
+  }
+}
+.no-webgl .drag-only {
+  display: none;
+}
+.no-webgl [data-drag-spin] {
+  cursor: auto;
+}
 
-.skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 80; padding: .75rem 1.1rem; border-radius: 999px; background: #fff; color: #07070b; font-weight: 600; transition: top .2s; }
-.skip-link:focus { top: 1rem; }
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 80;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #07070b;
+  font-weight: 600;
+  transition: top 0.2s;
+}
+.skip-link:focus {
+  top: 1rem;
+}
 /* The tinted still of the speaker that follows the chosen finish. */
-.halo-swatch { filter: drop-shadow(0 10px 20px rgba(0,0,0,.45)); }
+.halo-swatch {
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+}

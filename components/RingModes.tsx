@@ -8,9 +8,17 @@ import { binFor, idleBarTarget, ringModes, withPointer } from "@/lib/ringModes";
 const modes = ringModes;
 
 export default function RingModes() {
-  const mode = useSyncExternalStore(subscribe, () => store.ringMode, () => "pulse" as RingMode);
+  const mode = useSyncExternalStore(
+    subscribe,
+    () => store.ringMode,
+    () => "pulse" as RingMode,
+  );
   const canvas = useRef<HTMLCanvasElement>(null);
-  const playing = useSyncExternalStore(onAudioChange, () => store.audioOn, () => false);
+  const playing = useSyncExternalStore(
+    onAudioChange,
+    () => store.audioOn,
+    () => false,
+  );
   useEffect(() => () => stopBeat(), []);
 
   // A small audio-visualiser drawn on a 2D canvas. Bars react to the pointer
@@ -105,7 +113,12 @@ export default function RingModes() {
         <span aria-hidden className={`h-2 w-2 rounded-full ${playing ? "animate-pulse bg-cyan" : "bg-white/40"}`} />
         {playing ? "Stop the demo beat" : "Play a demo beat (sound on)"}
       </button>
-      <canvas ref={canvas} role="img" className="mt-3 h-36 w-full cursor-crosshair" aria-label="Animated sound bars that follow the light ring mode and the demo beat" />
+      <canvas
+        ref={canvas}
+        role="img"
+        className="mt-3 h-36 w-full cursor-crosshair"
+        aria-label="Animated sound bars that follow the light ring mode and the demo beat"
+      />
     </div>
   );
 }

@@ -4,7 +4,15 @@ import { store } from "./store";
 
 // A tiny synthesised beat (kick, hats and a warm pad) made with the Web Audio
 // API, so the light ring can react to real sound. No audio files are loaded.
-type Engine = { ctx: AudioContext; analyser: AnalyserNode; master: GainNode; timer: number; raf: number; nextTime: number; step: number };
+type Engine = {
+  ctx: AudioContext;
+  analyser: AnalyserNode;
+  master: GainNode;
+  timer: number;
+  raf: number;
+  nextTime: number;
+  step: number;
+};
 let engine: Engine | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -101,7 +109,8 @@ function schedule() {
 
 export async function startBeat() {
   if (engine) return;
-  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const Ctx =
+    window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new Ctx();
   await ctx.resume();
   const master = ctx.createGain();

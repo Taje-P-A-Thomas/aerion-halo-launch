@@ -8,7 +8,15 @@ import { finishes, stillFor } from "@/lib/store";
 import { clampQty, DEPOSIT_PER_UNIT, depositFor, makeCode, totalFor, unitsFor } from "@/lib/reserve";
 
 // deposit and paypalOrderId are set only when a deposit was paid with PayPal (sandbox).
-type Reservation = { code: string; finish: string; qty: number; total: number; at: string; deposit?: number; paypalOrderId?: string };
+type Reservation = {
+  code: string;
+  finish: string;
+  qty: number;
+  total: number;
+  at: string;
+  deposit?: number;
+  paypalOrderId?: string;
+};
 
 export default function Reserve() {
   const finishId = useFinish();
@@ -41,7 +49,11 @@ export default function Reserve() {
     setPaying(false);
     setPayMsg("");
     requestAnimationFrame(() => {
-      gsap.fromTo("[data-burst]", { scale: 0, opacity: 1 }, { scale: 1, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.02 });
+      gsap.fromTo(
+        "[data-burst]",
+        { scale: 0, opacity: 1 },
+        { scale: 1, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.02 },
+      );
       gsap.from("[data-ticket]", { y: 30, opacity: 0, rotate: -3, duration: 0.8, ease: "back.out(1.6)" });
     });
   }
@@ -58,13 +70,21 @@ export default function Reserve() {
             <div>
               <p className="mb-3 text-sm uppercase tracking-[0.2em] text-haze">2 · Quantity</p>
               <div className="inline-flex items-center rounded-full border border-white/15">
-                <button className="h-11 w-11 text-xl" aria-label="Fewer speakers" onClick={() => setQty((q) => clampQty(q - 1))}>
+                <button
+                  className="h-11 w-11 text-xl"
+                  aria-label="Fewer speakers"
+                  onClick={() => setQty((q) => clampQty(q - 1))}
+                >
                   −
                 </button>
                 <span className="w-10 text-center font-display text-xl" aria-live="polite">
                   {qty}
                 </span>
-                <button className="h-11 w-11 text-xl" aria-label="More speakers" onClick={() => setQty((q) => clampQty(q + 1))}>
+                <button
+                  className="h-11 w-11 text-xl"
+                  aria-label="More speakers"
+                  onClick={() => setQty((q) => clampQty(q + 1))}
+                >
                   +
                 </button>
               </div>
@@ -79,8 +99,13 @@ export default function Reserve() {
                 onClick={() => setStereo((v) => !v)}
                 className="flex min-h-11 cursor-pointer items-center gap-3 rounded-full py-1 pr-2 text-left"
               >
-                <span aria-hidden className={`pointer-events-none relative h-7 w-12 shrink-0 rounded-full transition-colors ${stereo ? "bg-violet" : "bg-white/15"}`}>
-                  <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${stereo ? "left-6" : "left-1"}`} />
+                <span
+                  aria-hidden
+                  className={`pointer-events-none relative h-7 w-12 shrink-0 rounded-full transition-colors ${stereo ? "bg-violet" : "bg-white/15"}`}
+                >
+                  <span
+                    className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${stereo ? "left-6" : "left-1"}`}
+                  />
                 </span>
                 <span className="text-haze">Two per order, $40 off each pair</span>
               </button>
@@ -100,7 +125,9 @@ export default function Reserve() {
                 <p className="text-sm text-haze">
                   {units} × Halo in {finish.name}
                 </p>
-                <p className="font-display text-4xl font-semibold" aria-live="polite">${total.toLocaleString()}</p>
+                <p className="font-display text-4xl font-semibold" aria-live="polite">
+                  ${total.toLocaleString()}
+                </p>
               </div>
             </div>
             <button className="btn-primary" onClick={() => reserve()}>
@@ -113,11 +140,18 @@ export default function Reserve() {
                 <div>
                   <p className="font-display text-lg font-semibold">Or pay a ${deposit.toLocaleString()} deposit now</p>
                   <p className="text-sm text-haze">
-                    ${DEPOSIT_PER_UNIT} per speaker × {units}, taken off the ${total.toLocaleString()} total when it ships. PayPal test sandbox: no real money moves.
+                    ${DEPOSIT_PER_UNIT} per speaker × {units}, taken off the ${total.toLocaleString()} total when it
+                    ships. PayPal test sandbox: no real money moves.
                   </p>
                 </div>
                 {!paying && (
-                  <button className="btn-ghost shrink-0" onClick={() => { setPaying(true); setPayMsg(""); }}>
+                  <button
+                    className="btn-ghost shrink-0"
+                    onClick={() => {
+                      setPaying(true);
+                      setPayMsg("");
+                    }}
+                  >
                     Pay deposit now
                   </button>
                 )}
@@ -133,9 +167,22 @@ export default function Reserve() {
                     loadingText="Loading PayPal…"
                     failedText="PayPal couldn't load right now. You can still reserve and pay nothing today."
                   />
-                  {payMsg === "error" && <p className="mt-3 text-sm text-rose-200">PayPal didn&apos;t finish the payment, so nothing was charged. Try again or reserve without a deposit.</p>}
-                  {payMsg === "cancelled" && <p className="mt-3 text-sm text-haze">PayPal window closed. Nothing was charged.</p>}
-                  <button className="mt-3 text-sm text-haze underline underline-offset-4 hover:text-white" onClick={() => { setPaying(false); setPayMsg(""); }}>
+                  {payMsg === "error" && (
+                    <p className="mt-3 text-sm text-rose-200">
+                      PayPal didn&apos;t finish the payment, so nothing was charged. Try again or reserve without a
+                      deposit.
+                    </p>
+                  )}
+                  {payMsg === "cancelled" && (
+                    <p className="mt-3 text-sm text-haze">PayPal window closed. Nothing was charged.</p>
+                  )}
+                  <button
+                    className="mt-3 text-sm text-haze underline underline-offset-4 hover:text-white"
+                    onClick={() => {
+                      setPaying(false);
+                      setPayMsg("");
+                    }}
+                  >
                     Not now
                   </button>
                 </div>
@@ -158,7 +205,10 @@ export default function Reserve() {
               style={{ borderColor: i % 2 ? "#8b5cf6" : "#22d3ee", transform: "scale(0)", marginLeft: -80, opacity: 0 }}
             />
           ))}
-          <div data-ticket className="relative w-full max-w-md rounded-3xl border border-white/15 bg-gradient-to-br from-violet/30 to-cyan/10 p-7">
+          <div
+            data-ticket
+            className="relative w-full max-w-md rounded-3xl border border-white/15 bg-gradient-to-br from-violet/30 to-cyan/10 p-7"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={stillFor(finishes.find((f) => f.name === saved.finish)?.id ?? "graphite")}
@@ -167,13 +217,15 @@ export default function Reserve() {
               height={99}
               className="halo-swatch mx-auto mb-4 h-24 w-24 object-contain"
             />
-            <p className="text-sm uppercase tracking-[0.25em] text-haze" role="status">You&apos;re on the list</p>
+            <p className="text-sm uppercase tracking-[0.25em] text-haze" role="status">
+              You&apos;re on the list
+            </p>
             <p className="mt-3 font-display text-4xl font-semibold tracking-wider">{saved.code}</p>
             {saved.paypalOrderId && saved.deposit ? (
               <>
                 <p className="mt-3 text-haze">
-                  {saved.qty} × Halo in {saved.finish} · ${saved.deposit.toLocaleString()} deposit paid with PayPal (sandbox) · $
-                  {(saved.total - saved.deposit).toLocaleString()} due when it ships
+                  {saved.qty} × Halo in {saved.finish} · ${saved.deposit.toLocaleString()} deposit paid with PayPal
+                  (sandbox) · ${(saved.total - saved.deposit).toLocaleString()} due when it ships
                 </p>
                 <p className="mt-3 text-xs text-haze">
                   PayPal order <span className="font-mono text-white">{saved.paypalOrderId}</span>
@@ -185,8 +237,9 @@ export default function Reserve() {
                   {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} reserved, nothing charged
                 </p>
                 <p className="mt-3 text-xs text-haze">
-                  Reserved {new Date(saved.at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. Keep this code to
-                  claim your Halo at launch.
+                  Reserved{" "}
+                  {new Date(saved.at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.
+                  Keep this code to claim your Halo at launch.
                 </p>
               </>
             )}

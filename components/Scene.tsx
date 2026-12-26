@@ -20,7 +20,8 @@ export default function Scene() {
     let vel = 0;
     let raf = 0;
     const down = (e: PointerEvent) => {
-      if (!(e.target as HTMLElement).closest("[data-drag-spin]") || (e.target as HTMLElement).closest("a,button")) return;
+      if (!(e.target as HTMLElement).closest("[data-drag-spin]") || (e.target as HTMLElement).closest("a,button"))
+        return;
       dragging = true;
       lastX = e.clientX;
       vel = 0;
@@ -75,7 +76,14 @@ export default function Scene() {
         <directionalLight position={[-4, 2, -3]} intensity={0.6} color="#a5b4fc" />
         <Environment resolution={256} frames={1}>
           <Lightformer form="rect" intensity={1.6} position={[0, 4, 2]} scale={[6, 2, 1]} />
-          <Lightformer form="rect" intensity={1.2} color="#c4b5fd" position={[-4, 1, 1]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} />
+          <Lightformer
+            form="rect"
+            intensity={1.2}
+            color="#c4b5fd"
+            position={[-4, 1, 1]}
+            rotation-y={Math.PI / 2}
+            scale={[4, 2, 1]}
+          />
           <Lightformer form="ring" intensity={1.5} color="#67e8f9" position={[4, 0, 2]} scale={2} />
         </Environment>
         <Halo />

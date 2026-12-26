@@ -13,7 +13,9 @@ export function paypalSdkUrl(clientId: string) {
 export function depositOrder(description: string, amount: number) {
   return {
     intent: "CAPTURE" as const,
-    purchase_units: [{ description: description.slice(0, 127), amount: { currency_code: "USD", value: amount.toFixed(2) } }],
+    purchase_units: [
+      { description: description.slice(0, 127), amount: { currency_code: "USD", value: amount.toFixed(2) } },
+    ],
   };
 }
 

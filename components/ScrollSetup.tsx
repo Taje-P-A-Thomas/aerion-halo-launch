@@ -60,7 +60,7 @@ export default function ScrollSetup() {
             scale: t.scale ?? 1,
             rotX: t.rotX ?? 0.12,
             spin: t.spin ?? 0,
-            explode: t.scrub === "explode" ? store.target.explode : t.explode ?? 0,
+            explode: t.scrub === "explode" ? store.target.explode : (t.explode ?? 0),
           });
         };
         ScrollTrigger.create({
@@ -88,7 +88,11 @@ export default function ScrollSetup() {
         const tween = gsap.to(marquee, { xPercent: -50, ease: "none", duration: 28, repeat: -1 });
         ScrollTrigger.create({
           onUpdate: (self) => {
-            gsap.to(tween, { timeScale: 1 + Math.min(Math.abs(self.getVelocity()) / 400, 5), duration: 0.2, overwrite: true });
+            gsap.to(tween, {
+              timeScale: 1 + Math.min(Math.abs(self.getVelocity()) / 400, 5),
+              duration: 0.2,
+              overwrite: true,
+            });
             gsap.to(tween, { timeScale: 1, duration: 1.2, delay: 0.25 });
           },
         });
@@ -97,7 +101,6 @@ export default function ScrollSetup() {
       // Progress bar.
       gsap.to("[data-progress]", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     });
-
 
     // Below-the-fold effects are set up in small pieces while the browser is idle,
     // so the first view is ready to use straight away.
@@ -158,21 +161,27 @@ export default function ScrollSetup() {
             once: true,
             onEnter: () => {
               if (store.reducedMotion) return;
-              gsap.fromTo(obj, { v: 0 }, {
-                v: end,
-                duration: 1.8,
-                ease: "power2.out",
-                onUpdate: () => {
-                  el.textContent = Math.round(obj.v).toLocaleString("en-US");
+              gsap.fromTo(
+                obj,
+                { v: 0 },
+                {
+                  v: end,
+                  duration: 1.8,
+                  ease: "power2.out",
+                  onUpdate: () => {
+                    el.textContent = Math.round(obj.v).toLocaleString("en-US");
+                  },
                 },
-              });
+              );
             },
           });
         }),
       );
     });
     type IdleCb = (cb: (d: { timeRemaining: () => number }) => void, o?: { timeout: number }) => number;
-    const ric: IdleCb = (window as unknown as { requestIdleCallback?: IdleCb }).requestIdleCallback ?? ((cb) => window.setTimeout(() => cb({ timeRemaining: () => 8 }), 120));
+    const ric: IdleCb =
+      (window as unknown as { requestIdleCallback?: IdleCb }).requestIdleCallback ??
+      ((cb) => window.setTimeout(() => cb({ timeRemaining: () => 8 }), 120));
     let cancelled = false;
     const pump = (d: { timeRemaining: () => number }) => {
       if (cancelled) return;

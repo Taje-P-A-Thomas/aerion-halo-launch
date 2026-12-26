@@ -33,8 +33,15 @@ export default function Nav() {
         <a href="#top" className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
           <svg aria-hidden="true" viewBox="0 0 32 32" className="h-7 w-7">
             <defs>
-              <radialGradient id="nav-orb" cx=".38" cy=".32" r=".75"><stop offset="0" stopColor="#5b6070" /><stop offset=".6" stopColor="#2a2c33" /><stop offset="1" stopColor="#0e0f13" /></radialGradient>
-              <linearGradient id="nav-ring" x1="0" x2="1"><stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#22d3ee" /></linearGradient>
+              <radialGradient id="nav-orb" cx=".38" cy=".32" r=".75">
+                <stop offset="0" stopColor="#5b6070" />
+                <stop offset=".6" stopColor="#2a2c33" />
+                <stop offset="1" stopColor="#0e0f13" />
+              </radialGradient>
+              <linearGradient id="nav-ring" x1="0" x2="1">
+                <stop offset="0" stopColor="#8b5cf6" />
+                <stop offset="1" stopColor="#22d3ee" />
+              </linearGradient>
             </defs>
             <circle cx="16" cy="18.5" r="10" fill="url(#nav-orb)" />
             <ellipse cx="16" cy="10.5" rx="9" ry="2.6" fill="none" stroke="url(#nav-ring)" strokeWidth="2" />
@@ -62,9 +69,15 @@ export default function Nav() {
             onClick={() => setOpen((o) => !o)}
           >
             <span className="relative block h-3 w-4">
-              <span className={`absolute left-0 h-0.5 w-4 bg-white transition-all ${open ? "top-1.5 rotate-45" : "top-0"}`} />
-              <span className={`absolute left-0 top-1.5 h-0.5 w-4 bg-white transition-opacity ${open ? "opacity-0" : ""}`} />
-              <span className={`absolute left-0 h-0.5 w-4 bg-white transition-all ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
+              <span
+                className={`absolute left-0 h-0.5 w-4 bg-white transition-all ${open ? "top-1.5 rotate-45" : "top-0"}`}
+              />
+              <span
+                className={`absolute left-0 top-1.5 h-0.5 w-4 bg-white transition-opacity ${open ? "opacity-0" : ""}`}
+              />
+              <span
+                className={`absolute left-0 h-0.5 w-4 bg-white transition-all ${open ? "top-1.5 -rotate-45" : "top-3"}`}
+              />
             </span>
           </button>
         </div>

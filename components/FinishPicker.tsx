@@ -4,7 +4,11 @@ import { useSyncExternalStore } from "react";
 import { arrowStep, finishes, setFinish, stepFinish, store, subscribe, type FinishId } from "@/lib/store";
 
 export function useFinish(): FinishId {
-  return useSyncExternalStore(subscribe, () => store.finish, () => "graphite");
+  return useSyncExternalStore(
+    subscribe,
+    () => store.finish,
+    () => "graphite",
+  );
 }
 
 export default function FinishPicker({ compact = false }: { compact?: boolean }) {
@@ -43,7 +47,10 @@ export default function FinishPicker({ compact = false }: { compact?: boolean })
             <span
               aria-hidden
               className="h-7 w-7 rounded-full shadow-inner ring-2 ring-offset-2 ring-offset-transparent transition-transform group-hover:scale-110"
-              style={{ background: `radial-gradient(circle at 35% 30%, ${f.fabric}, ${f.fabric} 55%, #000 140%)`, boxShadow: `0 0 0 2px ${f.accent}` }}
+              style={{
+                background: `radial-gradient(circle at 35% 30%, ${f.fabric}, ${f.fabric} 55%, #000 140%)`,
+                boxShadow: `0 0 0 2px ${f.accent}`,
+              }}
             />
             {!compact && <span>{f.name}</span>}
           </button>

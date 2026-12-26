@@ -28,11 +28,26 @@ const specs = [
 ];
 
 const faqs = [
-  { q: "Is Aerion a real company?", a: "No. Aerion and the Halo are fictional. This is a concept launch page built by Taje Thomas to show scroll-driven 3D and motion design in Next.js." },
-  { q: "Does reserving charge me?", a: "No. The reservation flow is a working demo that saves a code on your own device. There is no payment and no server." },
-  { q: "How was the 3D speaker made?", a: "Entirely in code with Three.js and React Three Fiber: the shell, fabric weave, light ring and internals are generated at runtime, with no downloaded 3D model." },
-  { q: "Is the sound real?", a: "Yes. The demo beat is synthesised live in your browser with the Web Audio API, and the light ring and the bars follow its actual loudness and spectrum." },
-  { q: "Will it work on my phone?", a: "Yes. The scene re-frames itself for small screens, caps pixel density for battery life and respects your reduced-motion setting." },
+  {
+    q: "Is Aerion a real company?",
+    a: "No. Aerion and the Halo are fictional. This is a concept launch page built by Taje Thomas to show scroll-driven 3D and motion design in Next.js.",
+  },
+  {
+    q: "Does reserving charge me?",
+    a: "No. The reservation flow is a working demo that saves a code on your own device. There is no payment and no server.",
+  },
+  {
+    q: "How was the 3D speaker made?",
+    a: "Entirely in code with Three.js and React Three Fiber: the shell, fabric weave, light ring and internals are generated at runtime, with no downloaded 3D model.",
+  },
+  {
+    q: "Is the sound real?",
+    a: "Yes. The demo beat is synthesised live in your browser with the Web Audio API, and the light ring and the bars follow its actual loudness and spectrum.",
+  },
+  {
+    q: "Will it work on my phone?",
+    a: "Yes. The scene re-frames itself for small screens, caps pixel density for battery life and respects your reduced-motion setting.",
+  },
 ];
 
 export default function Home() {
@@ -59,12 +74,15 @@ export default function Home() {
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-xs uppercase tracking-[0.2em] text-haze">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" /> New · Aerion Halo
               </p>
-              <h1 data-split className="font-display text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+              <h1
+                data-split
+                className="font-display text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl"
+              >
                 Sound, shaped <span className="text-gradient">like light.</span>
               </h1>
               <p className="mt-6 max-w-md text-lg text-haze">
-                A 360° smart speaker with a living light ring that moves with your music. Hand-woven, room-tuned, and built to be the
-                most beautiful thing on the shelf.
+                A 360° smart speaker with a living light ring that moves with your music. Hand-woven, room-tuned, and
+                built to be the most beautiful thing on the shelf.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#reserve" className="btn-primary">
@@ -86,10 +104,20 @@ export default function Home() {
 
         {/* Marquee */}
         <div className="relative overflow-hidden border-y border-white/10 bg-black/30 py-5 backdrop-blur">
-          <div data-marquee className="flex w-max gap-12 whitespace-nowrap font-display text-2xl text-white/80 md:text-4xl">
+          <div
+            data-marquee
+            className="flex w-max gap-12 whitespace-nowrap font-display text-2xl text-white/80 md:text-4xl"
+          >
             {Array.from({ length: 2 }).map((_, k) => (
               <div key={k} className="flex gap-12" aria-hidden={k === 1}>
-                {["Spatial audio", "40-hour battery", "Matter-ready", "Recycled woven fabric", "Room tuning", "Living light ring"].map((t) => (
+                {[
+                  "Spatial audio",
+                  "40-hour battery",
+                  "Matter-ready",
+                  "Recycled woven fabric",
+                  "Room tuning",
+                  "Living light ring",
+                ].map((t) => (
                   <span key={t} className="flex items-center gap-12">
                     {t} <span className="text-violet">✦</span>
                   </span>
@@ -114,8 +142,8 @@ export default function Home() {
                 Every angle is the front.
               </h2>
               <p data-reveal className="mt-5 text-lg text-haze">
-                No grille, no back panel, no cables in sight. A seamless sphere of recycled yarn, woven on one loom in a single pass,
-                sits on a floating aluminium foot.
+                No grille, no back panel, no cables in sight. A seamless sphere of recycled yarn, woven on one loom in a
+                single pass, sits on a floating aluminium foot.
               </p>
               <div className="mt-8 grid grid-cols-3 gap-3">
                 {[
@@ -137,13 +165,18 @@ export default function Home() {
         <section
           id="inside"
           className="relative h-[320svh] px-5 md:px-10"
-          {...scene({ x: 1.25, scale: 0.62, rotX: 0.28, scrub: "explode" }, { x: 0, y: 0.72, scale: 0.33, scrub: "explode" })}
+          {...scene(
+            { x: 1.25, scale: 0.62, rotX: 0.28, scrub: "explode" },
+            { x: 0, y: 0.72, scale: 0.33, scrub: "explode" },
+          )}
         >
           <div className="sticky top-0 flex h-[100svh] items-end pb-8 md:items-center md:pb-0">
             <div className="mx-auto w-full max-w-6xl">
               <div className="max-w-md">
                 <p className="text-sm uppercase tracking-[0.25em] text-cyan">Inside</p>
-                <h2 className="mt-3 font-display text-3xl font-semibold leading-tight md:text-5xl">Six layers. One sphere.</h2>
+                <h2 className="mt-3 font-display text-3xl font-semibold leading-tight md:text-5xl">
+                  Six layers. One sphere.
+                </h2>
                 <ol className="mt-5 grid gap-1.5 md:mt-7 md:gap-2.5">
                   {parts.map((p, i) => (
                     <li key={p.name} data-part className="glass rounded-2xl border px-4 py-2.5 md:py-3">
@@ -175,7 +208,8 @@ export default function Home() {
                 Your music, made visible.
               </h2>
               <p data-reveal className="mb-8 mt-5 text-lg text-haze">
-                The halo reads the beat, key and energy of whatever&apos;s playing. Pick a mode and watch the speaker change.
+                The halo reads the beat, key and energy of whatever&apos;s playing. Pick a mode and watch the speaker
+                change.
               </p>
               <div data-reveal>
                 <RingModes />
@@ -199,7 +233,8 @@ export default function Home() {
                 Four colours. Each with its own glow.
               </h2>
               <p data-reveal className="mb-8 mt-5 text-lg text-haze">
-                Tap a finish and the speaker re-dyes in real time. Every fabric is paired with a halo tint chosen to match.
+                Tap a finish and the speaker re-dyes in real time. Every fabric is paired with a halo tint chosen to
+                match.
               </p>
               <div data-reveal>
                 <FinishPicker />
@@ -209,7 +244,11 @@ export default function Home() {
         </section>
 
         {/* Specs */}
-        <section id="specs" className="relative px-5 py-32 md:px-10" {...scene({ x: 0, y: 2.7, scale: 0.55, spin: 5.6 }, { x: 0, y: 2.6, scale: 0.4 })}>
+        <section
+          id="specs"
+          className="relative px-5 py-32 md:px-10"
+          {...scene({ x: 0, y: 2.7, scale: 0.55, spin: 5.6 }, { x: 0, y: 2.6, scale: 0.4 })}
+        >
           <div className="mx-auto max-w-6xl">
             <h2 data-split className="max-w-3xl font-display text-4xl font-semibold leading-tight md:text-6xl">
               Small sphere. Big numbers.
@@ -228,21 +267,49 @@ export default function Home() {
 
             <div className="mt-24 grid gap-5 md:grid-cols-2" data-reveal-group>
               {[
-                { name: "Halo", price: "from $349", points: ["360° three-way drivers", "40-hour battery", "96-LED halo ring", "Stereo pairing", "Matter, Thread, Wi-Fi 7"], hot: true },
-                { name: "Halo Mini", price: "from $199", points: ["360° single driver", "20-hour battery", "48-LED halo ring", "Stereo pairing", "Matter, Wi-Fi 6E"], hot: false },
+                {
+                  name: "Halo",
+                  price: "from $349",
+                  points: [
+                    "360° three-way drivers",
+                    "40-hour battery",
+                    "96-LED halo ring",
+                    "Stereo pairing",
+                    "Matter, Thread, Wi-Fi 7",
+                  ],
+                  hot: true,
+                },
+                {
+                  name: "Halo Mini",
+                  price: "from $199",
+                  points: [
+                    "360° single driver",
+                    "20-hour battery",
+                    "48-LED halo ring",
+                    "Stereo pairing",
+                    "Matter, Wi-Fi 6E",
+                  ],
+                  hot: false,
+                },
               ].map((m) => (
                 <div
                   data-reveal
                   key={m.name}
                   className={`relative overflow-hidden rounded-3xl p-8 ${m.hot ? "border border-violet/50 bg-gradient-to-br from-violet/25 to-transparent" : "glass"}`}
                 >
-                  {m.hot && <span className="absolute right-6 top-6 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">Most loved</span>}
+                  {m.hot && (
+                    <span className="absolute right-6 top-6 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">
+                      Most loved
+                    </span>
+                  )}
                   <h3 className="font-display text-3xl font-semibold">{m.name}</h3>
                   <p className="text-haze">{m.price}</p>
                   <ul className="mt-6 grid gap-3">
                     {m.points.map((p) => (
                       <li key={p} className="flex items-center gap-3">
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-white/10 text-xs text-cyan">✓</span>
+                        <span className="grid h-5 w-5 place-items-center rounded-full bg-white/10 text-xs text-cyan">
+                          ✓
+                        </span>
                         {p}
                       </li>
                     ))}
@@ -272,7 +339,10 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section className="relative px-5 py-24 md:px-10" {...scene({ x: 0, y: 3, scale: 0.4 }, { x: 0, y: 3, scale: 0.4 })}>
+        <section
+          className="relative px-5 py-24 md:px-10"
+          {...scene({ x: 0, y: 3, scale: 0.4 }, { x: 0, y: 3, scale: 0.4 })}
+        >
           <div className="mx-auto max-w-3xl">
             <h2 className="font-display text-3xl font-semibold md:text-5xl">Questions</h2>
             <div className="mt-8 divide-y divide-white/10 border-y border-white/10">

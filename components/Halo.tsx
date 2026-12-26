@@ -81,7 +81,7 @@ export default function Halo() {
         bumpScale: 0.6,
         side: THREE.DoubleSide,
       }),
-    [bump]
+    [bump],
   );
   const state = useRef({ x: 0, y: 0, scale: 1, rotX: 0.12, explode: 0, spin: 0, idle: 0 });
 
@@ -149,7 +149,7 @@ export default function Halo() {
     tmpColor2.set(fin.accent);
     if (store.audioOn) {
       // Real audio: the ring follows the loudness of the demo beat.
-      intensity = 1 + store.audioLevel * 6
+      intensity = 1 + store.audioLevel * 6;
       if (store.ringMode === "aurora") {
         const hsl = { h: 0, s: 0, l: 0 };
         tmpColor2.getHSL(hsl);
@@ -198,7 +198,13 @@ export default function Halo() {
         <group ref={crown} position={[0, 0.92, 0]}>
           <mesh>
             <cylinderGeometry args={[0.36, 0.4, 0.08, 64]} />
-            <meshPhysicalMaterial color="#0b0c10" roughness={0.08} metalness={0.2} clearcoat={1} clearcoatRoughness={0.05} />
+            <meshPhysicalMaterial
+              color="#0b0c10"
+              roughness={0.08}
+              metalness={0.2}
+              clearcoat={1}
+              clearcoatRoughness={0.05}
+            />
           </mesh>
           {[-0.16, 0, 0.16].map((x, i) => (
             <mesh key={i} position={[x, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -211,11 +217,26 @@ export default function Halo() {
         {/* The halo light ring */}
         <mesh ref={ring} position={[0, 0.84, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.43, 0.035, 24, 128]} />
-          <meshStandardMaterial ref={ringMat} color="#111" emissive="#8b5cf6" emissiveIntensity={2.4} toneMapped={false} />
+          <meshStandardMaterial
+            ref={ringMat}
+            color="#111"
+            emissive="#8b5cf6"
+            emissiveIntensity={2.4}
+            toneMapped={false}
+          />
         </mesh>
         <mesh ref={glow} position={[0, 0.84, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[1.9, 1.9]} />
-          <meshBasicMaterial ref={glowMat} map={glowTex} color="#8b5cf6" transparent opacity={0.25} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial
+            ref={glowMat}
+            map={glowTex}
+            color="#8b5cf6"
+            transparent
+            opacity={0.25}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
 
         {/* Internals, revealed in the exploded view */}
