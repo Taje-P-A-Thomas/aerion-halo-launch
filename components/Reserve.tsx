@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { usd, useLocaleTag } from "@/lib/locale";
 import gsap from "gsap";
 import FinishPicker, { useFinish } from "./FinishPicker";
 import PayPalButtons, { paypalEnabled } from "./PayPalButtons";
@@ -24,6 +25,7 @@ export default function Reserve() {
   const [qty, setQty] = useState(1);
   const [stereo, setStereo] = useState(false);
   const [saved, setSaved] = useState<Reservation | null>(null);
+  const tag = useLocaleTag();
   const [paying, setPaying] = useState(false);
   const [payMsg, setPayMsg] = useState<"" | "error" | "cancelled">("");
 
@@ -126,7 +128,7 @@ export default function Reserve() {
                   {units} × Halo in {finish.name}
                 </p>
                 <p className="font-display text-4xl font-semibold" aria-live="polite">
-                  ${total.toLocaleString()}
+                  {usd(total, tag)}
                 </p>
               </div>
             </div>
@@ -138,9 +140,9 @@ export default function Reserve() {
             <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="font-display text-lg font-semibold">Or pay a ${deposit.toLocaleString()} deposit now</p>
+                  <p className="font-display text-lg font-semibold">Or pay a {usd(deposit, tag)} deposit now</p>
                   <p className="text-sm text-haze">
-                    ${DEPOSIT_PER_UNIT} per speaker × {units}, taken off the ${total.toLocaleString()} total when it
+                    {usd(DEPOSIT_PER_UNIT, tag)} per speaker × {units}, taken off the {usd(total, tag)} total when it
                     ships. PayPal test sandbox: no real money moves.
                   </p>
                 </div>
@@ -224,8 +226,8 @@ export default function Reserve() {
             {saved.paypalOrderId && saved.deposit ? (
               <>
                 <p className="mt-3 text-haze">
-                  {saved.qty} × Halo in {saved.finish} · ${saved.deposit.toLocaleString()} deposit paid with PayPal
-                  (sandbox) · ${(saved.total - saved.deposit).toLocaleString()} due when it ships
+                  {saved.qty} × Halo in {saved.finish} · {usd(saved.deposit, tag)} deposit paid with PayPal (sandbox) ·{" "}
+                  {usd(saved.total - saved.deposit, tag)} due when it ships
                 </p>
                 <p className="mt-3 text-xs text-haze">
                   PayPal order <span className="font-mono text-white">{saved.paypalOrderId}</span>
@@ -234,7 +236,7 @@ export default function Reserve() {
             ) : (
               <>
                 <p className="mt-3 text-haze">
-                  {saved.qty} × Halo in {saved.finish} · ${saved.total.toLocaleString()} reserved, nothing charged
+                  {saved.qty} × Halo in {saved.finish} · {usd(saved.total, tag)} reserved, nothing charged
                 </p>
                 <p className="mt-3 text-xs text-haze">
                   Reserved{" "}

@@ -169,7 +169,7 @@ export default function ScrollSetup() {
                   duration: 1.8,
                   ease: "power2.out",
                   onUpdate: () => {
-                    el.textContent = Math.round(obj.v).toLocaleString("en-US");
+                    el.textContent = Math.round(obj.v).toLocaleString(navigator.language || "en-US");
                   },
                 },
               );
