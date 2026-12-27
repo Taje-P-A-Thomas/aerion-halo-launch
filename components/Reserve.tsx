@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usd, useLocaleTag } from "@/lib/locale";
 import gsap from "gsap";
 import FinishPicker, { useFinish } from "./FinishPicker";
 import PayPalButtons, { paypalEnabled } from "./PayPalButtons";
 import { finishes, stillFor } from "@/lib/store";
 import { clampQty, DEPOSIT_PER_UNIT, depositFor, makeCode, totalFor, unitsFor } from "@/lib/reserve";
+import type { PaymentStatus } from "@/lib/paypalVerify";
 
 // deposit and paypalOrderId are set only when a deposit was paid with PayPal (sandbox).
+// paymentStatus is the server's word on that deposit: "verified" when PayPal confirmed it,
+// "unverified" when the server couldn't ask PayPal (the reservation is kept, the deposit isn't counted).
 type Reservation = {
   code: string;
   finish: string;
@@ -17,7 +20,27 @@ type Reservation = {
   at: string;
   deposit?: number;
   paypalOrderId?: string;
+  paymentStatus?: PaymentStatus;
 };
+
+type DepositReply = { payment?: PaymentStatus; units?: number; deposit?: number; error?: string };
+
+// Asks this site's server to check the PayPal order with PayPal. A network failure counts as "unverified".
+async function confirmDeposit(orderId: string, qty: number, stereo: boolean): Promise<DepositReply> {
+  try {
+    const res = await fetch("/api/deposit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ orderId, qty, stereo }),
+    });
+    const reply = (await res.json().catch(() => ({}))) as DepositReply;
+    if (res.ok) return reply;
+    if (res.status >= 500) return { payment: "unverified" };
+    return { error: reply.error || "PayPal did not confirm this payment." };
+  } catch {
+    return { payment: "unverified" };
+  }
+}
 
 export default function Reserve() {
   const finishId = useFinish();
@@ -27,7 +50,9 @@ export default function Reserve() {
   const [saved, setSaved] = useState<Reservation | null>(null);
   const tag = useLocaleTag();
   const [paying, setPaying] = useState(false);
-  const [payMsg, setPayMsg] = useState<"" | "error" | "cancelled">("");
+  const [payMsg, setPayMsg] = useState<"" | "error" | "cancelled" | "checking" | "rejected">("");
+  // The quantity and stereo choice when the PayPal order was made, so a change mid-payment can't skew the check.
+  const ordered = useRef({ qty: 1, stereo: false });
 
   useEffect(() => {
     try {
@@ -40,11 +65,14 @@ export default function Reserve() {
   const total = useMemo(() => totalFor(qty, stereo, finish.price), [finish.price, stereo, qty]);
   const deposit = depositFor(units);
 
-  function reserve(paid?: { orderId: string; deposit: number }) {
+  function reserve(paid?: { orderId: string; deposit: number; status: PaymentStatus; units: number; total: number }) {
     const r: Reservation = { code: makeCode(), finish: finish.name, qty: units, total, at: new Date().toISOString() };
     if (paid) {
+      r.qty = paid.units;
+      r.total = paid.total;
       r.deposit = paid.deposit;
       r.paypalOrderId = paid.orderId;
+      r.paymentStatus = paid.status;
     }
     localStorage.setItem("aerion-reservation", JSON.stringify(r));
     setSaved(r);
@@ -140,10 +168,13 @@ export default function Reserve() {
             <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="font-display text-lg font-semibold">Or pay a {usd(deposit, tag)} deposit now</p>
+                  <p className="font-display text-lg font-semibold">Or pay a {usd(deposit, tag)} test deposit now</p>
                   <p className="text-sm text-haze">
                     {usd(DEPOSIT_PER_UNIT, tag)} per speaker × {units}, taken off the {usd(total, tag)} total when it
-                    ships. PayPal test sandbox: no real money moves.
+                    ships.
+                  </p>
+                  <p className="mt-2 inline-block rounded-full border border-amber-300/40 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-100">
+                    Test only: PayPal sandbox, no real money. Pay with a PayPal sandbox test account.
                   </p>
                 </div>
                 {!paying && (
@@ -163,7 +194,26 @@ export default function Reserve() {
                   <PayPalButtons
                     amount={deposit}
                     description={`Aerion Halo deposit · ${units} × ${finish.name} (concept, sandbox)`}
-                    onPaid={(orderId) => reserve({ orderId, deposit })}
+                    beforeCreate={async () => {
+                      ordered.current = { qty, stereo };
+                      return true;
+                    }}
+                    onPaid={async (orderId) => {
+                      setPayMsg("checking");
+                      const { qty: q, stereo: s } = ordered.current;
+                      const reply = await confirmDeposit(orderId, q, s);
+                      if (reply.error) {
+                        setPayMsg("rejected");
+                        return;
+                      }
+                      reserve({
+                        orderId,
+                        status: reply.payment === "verified" ? "verified" : "unverified",
+                        units: unitsFor(q, s),
+                        deposit: depositFor(unitsFor(q, s)),
+                        total: totalFor(q, s, finish.price),
+                      });
+                    }}
                     onError={() => setPayMsg("error")}
                     onCancel={() => setPayMsg("cancelled")}
                     loadingText="Loading PayPal…"
@@ -173,6 +223,17 @@ export default function Reserve() {
                     <p className="mt-3 text-sm text-rose-200">
                       PayPal didn&apos;t finish the payment, so nothing was charged. Try again or reserve without a
                       deposit.
+                    </p>
+                  )}
+                  {payMsg === "checking" && (
+                    <p className="mt-3 text-sm text-haze" role="status">
+                      Checking the payment with PayPal…
+                    </p>
+                  )}
+                  {payMsg === "rejected" && (
+                    <p className="mt-3 text-sm text-rose-200" role="alert">
+                      PayPal didn&apos;t confirm this payment for this deposit, so it wasn&apos;t recorded. It was a
+                      sandbox test, so no real money moved. Try again or reserve without a deposit.
                     </p>
                   )}
                   {payMsg === "cancelled" && (
@@ -193,7 +254,7 @@ export default function Reserve() {
           )}
           <p className="text-xs text-haze">
             {paypalEnabled
-              ? "Concept demo: deposits run in PayPal's test sandbox, so no real money moves. Your reservation is saved on this device only."
+              ? "Concept demo: deposits are PayPal sandbox tests, so no real money moves. The server checks each one with PayPal; your reservation is saved on this device only."
               : "Concept demo: reserving takes no payment and nothing leaves your browser. You get a reservation code straight away, saved on this device."}
           </p>
         </div>
@@ -223,14 +284,27 @@ export default function Reserve() {
               You&apos;re on the list
             </p>
             <p className="mt-3 font-display text-4xl font-semibold tracking-wider">{saved.code}</p>
-            {saved.paypalOrderId && saved.deposit ? (
+            {saved.paypalOrderId && saved.deposit && saved.paymentStatus === "verified" ? (
               <>
                 <p className="mt-3 text-haze">
-                  {saved.qty} × Halo in {saved.finish} · {usd(saved.deposit, tag)} deposit paid with PayPal (sandbox) ·{" "}
-                  {usd(saved.total - saved.deposit, tag)} due when it ships
+                  {saved.qty} × Halo in {saved.finish} · {usd(saved.deposit, tag)} test deposit paid with PayPal
+                  (sandbox, confirmed with PayPal) · {usd(saved.total - saved.deposit, tag)} due when it ships
                 </p>
                 <p className="mt-3 text-xs text-haze">
-                  PayPal order <span className="font-mono text-white">{saved.paypalOrderId}</span>
+                  PayPal sandbox order <span className="font-mono text-white">{saved.paypalOrderId}</span>. Test money
+                  only.
+                </p>
+              </>
+            ) : saved.paypalOrderId && saved.deposit ? (
+              <>
+                <p className="mt-3 text-haze">
+                  {saved.qty} × Halo in {saved.finish} · {usd(saved.total, tag)} reserved · {usd(saved.deposit, tag)}{" "}
+                  test deposit not confirmed yet
+                </p>
+                <p className="mt-3 text-xs text-haze">
+                  The server couldn&apos;t check PayPal sandbox order{" "}
+                  <span className="font-mono text-white">{saved.paypalOrderId}</span>, so the deposit isn&apos;t counted
+                  as paid. Test money only.
                 </p>
               </>
             ) : (
