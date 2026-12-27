@@ -59,3 +59,7 @@ Without `NEXT_PUBLIC_PAYPAL_CLIENT_ID` the Reserve section works as before ("Res
 6. Test with a **sandbox personal account** from **Testing Tools → Sandbox Accounts** in the PayPal developer dashboard. No real money moves.
 
 The PayPal SDK loads only after "Pay deposit now" is pressed, so it never slows the first view. Orders are created and captured client-side, which suits a sandbox demo; a live store would do this on a server with the client secret.
+
+## Licence
+
+All rights reserved. Copyright (c) 2026 Tajé Pierre André Thomas. The code is published so people can read it; copying, modifying, distributing or using it needs his written permission. See [LICENSE](LICENSE).
