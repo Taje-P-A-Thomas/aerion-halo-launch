@@ -11,7 +11,17 @@ export function useFinish(): FinishId {
   );
 }
 
-export default function FinishPicker({ compact = false }: { compact?: boolean }) {
+export type FinishNote = { text: string; tone: "ok" | "low" | "out" };
+const noteTone = { ok: "text-emerald-200", low: "text-amber-200", out: "text-haze" } as const;
+
+// `notes` adds a short live-stock label to each finish (e.g. "18 left", "Sold out").
+export default function FinishPicker({
+  compact = false,
+  notes,
+}: {
+  compact?: boolean;
+  notes?: Partial<Record<FinishId, FinishNote>>;
+}) {
   const current = useFinish();
   const active = finishes.find((f) => f.id === current)!;
   return (
@@ -53,6 +63,9 @@ export default function FinishPicker({ compact = false }: { compact?: boolean })
               }}
             />
             {!compact && <span>{f.name}</span>}
+            {!compact && notes?.[f.id] && (
+              <span className={`text-xs font-medium ${noteTone[notes[f.id]!.tone]}`}>{notes[f.id]!.text}</span>
+            )}
           </button>
         ))}
       </div>

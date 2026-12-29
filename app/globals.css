@@ -223,3 +223,79 @@ body {
 .halo-swatch {
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
 }
+
+/* Status colours: green for done or confirmed, amber for waiting or attention, red only for errors
+   and destructive actions, quiet neutral for everything else. All pass WCAG AA on the dark glass. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.chip-success {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #a7f3d0;
+}
+.chip-pending {
+  border-color: rgba(252, 211, 77, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+}
+.chip-neutral {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d4d4de;
+}
+.chip-error {
+  border-color: rgba(251, 113, 133, 0.45);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fecdd3;
+}
+.btn-danger {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  color: #fecdd3;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+.btn-danger:hover {
+  background: rgba(244, 63, 94, 0.12);
+}
+.btn-primary:disabled,
+.btn-ghost:disabled,
+.btn-danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.field {
+  min-height: 48px;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.75rem 1rem;
+  color: #f4f4f8;
+}
+.field::placeholder {
+  color: #8b8ba0;
+}
+.field:focus {
+  border-color: #a78bfa;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.3);
+}
+.field[aria-invalid="true"] {
+  border-color: rgba(251, 113, 133, 0.7);
+}

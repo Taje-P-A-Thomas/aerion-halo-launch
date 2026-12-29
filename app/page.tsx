@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: "Does reserving charge me?",
-    a: "No. The reservation flow is a working demo that saves a code on your own device. There is no payment and no server.",
+    a: "No. Reserving takes no payment. Your reservation is saved on Aerion's server with a code, so you can find or cancel it later with that code and your email (and on your device as a back-up). The optional deposit is a PayPal sandbox test with no real money.",
   },
   {
     q: "How was the 3D speaker made?",
@@ -368,7 +368,15 @@ export default function Home() {
             Aerion is a fictional brand. A concept launch page designed and built by{" "}
             <span className="text-white">Taje Thomas</span>.
           </p>
-          <p>Next.js · Three.js · React Three Fiber · GSAP · Lenis</p>
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
+            <span>Next.js · Three.js · React Three Fiber · GSAP · Lenis · Postgres</span>
+            <a href="/account" className="underline underline-offset-4 hover:text-white">
+              Your account
+            </a>
+            <a href="/owner" className="underline underline-offset-4 hover:text-white">
+              Owner view
+            </a>
+          </p>
         </div>
       </footer>
     </>

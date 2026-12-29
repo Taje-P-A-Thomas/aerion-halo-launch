@@ -32,3 +32,11 @@ export function totalFor(qty: number, stereo: boolean, price: number) {
 export function depositFor(units: number) {
   return units * DEPOSIT_PER_UNIT;
 }
+
+// A plain email check, the same in the page and on the server.
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function isEmail(s: string) {
+  const t = s.trim();
+  return t.length <= 200 && EMAIL_PATTERN.test(t);
+}
