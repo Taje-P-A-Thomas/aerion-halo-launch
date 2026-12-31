@@ -6,6 +6,20 @@ A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker
 
 **Live demo:** https://aerion-halo-launch.vercel.app
 
+## Screenshots
+
+From the live web version, December 2026.
+
+| Home                                                             | Reserve                                                                           |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ![Hero with the real-time 3D speaker](docs/screenshots/home.jpg) | ![Reserve with live stock per finish from Postgres](docs/screenshots/reserve.jpg) |
+| Hero with the real-time 3D speaker                               | Reserve with live stock per finish from Postgres                                  |
+
+| Owner view                                                                                                          | Account                                                               |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![Owner view (read-only demo): reservations, value, deposits and stock per finish](docs/screenshots/owner-view.jpg) | ![Your account: signed-in reservations](docs/screenshots/account.jpg) |
+| Owner view (read-only demo): reservations, value, deposits and stock per finish                                     | Your account: signed-in reservations                                  |
+
 ## What it shows
 
 - **Real-time 3D built in code.** The speaker (fabric shell, woven texture, glass crown, light ring, drivers, chip, battery, base) is generated at runtime with Three.js / React Three Fiber. No downloaded 3D model or HDR file.
