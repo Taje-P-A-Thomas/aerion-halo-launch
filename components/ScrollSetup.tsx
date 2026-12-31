@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { store, type SceneTarget } from "@/lib/store";
-import { sectionAtView } from "@/lib/sceneView";
+import { sceneSide, sectionAtView } from "@/lib/sceneView";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -64,6 +64,8 @@ export default function ScrollSetup() {
           spin: t.spin ?? 0,
           explode: t.scrub === "explode" ? store.target.explode : (t.explode ?? 0),
         });
+        // The still picture (shown until the 3D scene loads) moves to the same side; see globals.css.
+        document.documentElement.dataset.sceneSide = sceneSide(store.target.x);
       };
       sections.forEach((el) => {
         ScrollTrigger.create({

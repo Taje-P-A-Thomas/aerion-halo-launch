@@ -197,6 +197,21 @@ body {
     animation: none;
   }
 }
+/* On desktop the still follows the section on screen (html[data-scene-side], set in ScrollSetup):
+   beside the reservation card when the page opens at /#reserve, not behind it. Sections that put
+   the speaker small and centred above the text hide the still instead. */
+@media (min-width: 768px) {
+  html .halo-still {
+    transition-property: opacity, left;
+    transition-duration: 0.7s;
+  }
+  html[data-scene-side="left"] .halo-still {
+    left: 24%;
+  }
+  html[data-scene-side="center"] .halo-still {
+    opacity: 0;
+  }
+}
 .no-webgl .drag-only {
   display: none;
 }

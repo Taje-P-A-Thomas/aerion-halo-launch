@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sectionAtView } from "../lib/sceneView.ts";
+import { sceneSide, sectionAtView } from "../lib/sceneView.ts";
 
 test("follows the section spanning the middle band of the viewport", () => {
   // Viewport 1000px tall: the band runs from 450px to 550px.
@@ -24,4 +24,10 @@ test("prefers the later section when two share the band, like the triggers do", 
 test("answers -1 when no section is in the band", () => {
   assert.equal(sectionAtView([], 800), -1);
   assert.equal(sectionAtView([{ top: 600, bottom: 900 }], 1000), -1);
+});
+
+test("names the side the speaker sits on", () => {
+  assert.equal(sceneSide(-1.55), "left");
+  assert.equal(sceneSide(1.45), "right");
+  assert.equal(sceneSide(0), "center");
 });

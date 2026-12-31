@@ -19,3 +19,11 @@ export function sectionAtView(sections: Edges[], viewportHeight: number): number
   }
   return -1;
 }
+
+/**
+ * Which side of the screen the speaker sits on for a scene target's x: the still picture shown
+ * before the 3D scene loads (and instead of it where 3D can't run) follows this on desktop.
+ */
+export function sceneSide(x: number): "left" | "right" | "center" {
+  return x <= -0.5 ? "left" : x >= 0.5 ? "right" : "center";
+}
