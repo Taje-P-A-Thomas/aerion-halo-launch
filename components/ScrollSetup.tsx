@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { store, type SceneTarget } from "@/lib/store";
+import { sectionAtView } from "@/lib/sceneView";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -49,26 +50,28 @@ export default function ScrollSetup() {
     };
     document.addEventListener("click", onClick);
 
+    let syncToView = () => {};
     const ctx = gsap.context(() => {
       // Scene targets per section.
-      gsap.utils.toArray<HTMLElement>("[data-scene]").forEach((el) => {
-        const apply = () => {
-          const t = readTarget(el);
-          Object.assign(store.target, {
-            x: t.x ?? 0,
-            y: t.y ?? 0,
-            scale: t.scale ?? 1,
-            rotX: t.rotX ?? 0.12,
-            spin: t.spin ?? 0,
-            explode: t.scrub === "explode" ? store.target.explode : (t.explode ?? 0),
-          });
-        };
+      const sections = gsap.utils.toArray<HTMLElement>("[data-scene]");
+      const apply = (el: HTMLElement) => {
+        const t = readTarget(el);
+        Object.assign(store.target, {
+          x: t.x ?? 0,
+          y: t.y ?? 0,
+          scale: t.scale ?? 1,
+          rotX: t.rotX ?? 0.12,
+          spin: t.spin ?? 0,
+          explode: t.scrub === "explode" ? store.target.explode : (t.explode ?? 0),
+        });
+      };
+      sections.forEach((el) => {
         ScrollTrigger.create({
           trigger: el,
           start: "top 55%",
           end: "bottom 45%",
-          onEnter: apply,
-          onEnterBack: apply,
+          onEnter: () => apply(el),
+          onEnterBack: () => apply(el),
           onUpdate: (self) => {
             if (readTarget(el).scrub === "explode") {
               // Open over the first 60% of the section, hold, close at the end.
@@ -81,6 +84,17 @@ export default function ScrollSetup() {
           },
         });
       });
+      // After every layout refresh (load, fonts, resize), follow the section actually on screen, so a
+      // page opened at an anchor like /#reserve puts the speaker beside that section, not behind it.
+      syncToView = () => {
+        const i = sectionAtView(
+          sections.map((el) => el.getBoundingClientRect()),
+          window.innerHeight,
+        );
+        if (i >= 0) apply(sections[i]);
+      };
+      ScrollTrigger.addEventListener("refresh", syncToView);
+      syncToView();
 
       // Marquee speeds up with scroll velocity.
       const marquee = document.querySelector<HTMLElement>("[data-marquee]");
@@ -200,6 +214,7 @@ export default function ScrollSetup() {
 
     return () => {
       cancelled = true;
+      ScrollTrigger.removeEventListener("refresh", syncToView);
       ctx.revert();
       lenis?.destroy();
       document.removeEventListener("click", onClick);
