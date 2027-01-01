@@ -5,10 +5,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://aerion-halo-launch.vercel.app"),
   title: "Aerion Halo — Sound, shaped like light",
   description:
-    "Aerion Halo is a 360° smart speaker with a living light ring. A concept product launch page by Taje Thomas; Aerion is a fictional brand.",
+    "Aerion Halo is a 360° smart speaker with a living light ring. A concept product launch page; Aerion is a fictional brand. Designed and Developed by Tajé Pierre André Thomas.",
   openGraph: {
     title: "Aerion Halo — Sound, shaped like light",
-    description: "A concept launch page with scroll-driven 3D, built in Next.js by Taje Thomas.",
+    description:
+      "A concept launch page with scroll-driven 3D, built in Next.js. Designed and Developed by Tajé Pierre André Thomas.",
     type: "website",
     images: [{ url: "/og.jpg", width: 1200, height: 750, alt: "Aerion Halo smart speaker" }],
   },

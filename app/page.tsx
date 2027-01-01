@@ -30,7 +30,7 @@ const specs = [
 const faqs = [
   {
     q: "Is Aerion a real company?",
-    a: "No. Aerion and the Halo are fictional. This is a concept launch page built by Taje Thomas to show scroll-driven 3D and motion design in Next.js.",
+    a: "No. Aerion and the Halo are fictional. This is a concept launch page to show scroll-driven 3D and motion design in Next.js. Designed and Developed by Tajé Pierre André Thomas.",
   },
   {
     q: "Does reserving charge me?",
@@ -365,8 +365,8 @@ export default function Home() {
       <footer className="relative z-10 border-t border-white/10 bg-black/40 px-5 py-10 text-sm text-haze backdrop-blur md:px-10">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 md:flex-row">
           <p>
-            Aerion is a fictional brand. A concept launch page designed and built by{" "}
-            <span className="text-white">Taje Thomas</span>.
+            Aerion is a fictional brand. A concept launch page.{" "}
+            <span className="text-white">Designed and Developed by Tajé Pierre André Thomas</span>.
           </p>
           <p className="flex flex-wrap gap-x-5 gap-y-1">
             <span>Next.js · Three.js · React Three Fiber · GSAP · Lenis · Postgres</span>

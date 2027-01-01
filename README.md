@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/Taje-P-A-Thomas/aerion-halo-launch/actions/workflows/ci.yml/badge.svg)
 
-A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker with a living light ring. Aerion is not a real company: this is a concept project by **Taje Thomas** to show modern front-end craft beyond WordPress.
+A scroll-driven launch page for **Aerion Halo**, a fictional 360° smart speaker with a living light ring. Aerion is not a real company: this is a concept project to show modern front-end craft beyond WordPress. Designed and Developed by Tajé Pierre André Thomas.
 
 **Live demo:** https://aerion-halo-launch.vercel.app
 

@@ -24,8 +24,8 @@ export default function PageShell({ title, kicker, children }: { title: string; 
       </main>
       <footer className="relative z-10 border-t border-white/10 bg-black/40 px-5 py-8 text-sm text-haze md:px-10">
         <p className="mx-auto max-w-6xl">
-          Aerion is a fictional brand. A concept launch page designed and built by{" "}
-          <span className="text-white">Taje Thomas</span>.
+          Aerion is a fictional brand. A concept launch page.{" "}
+          <span className="text-white">Designed and Developed by Tajé Pierre André Thomas</span>.
         </p>
       </footer>
     </>
